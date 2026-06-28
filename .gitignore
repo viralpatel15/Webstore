@@ -1,39 +1,59 @@
-# Environment
+# ── Secrets & environment ─────────────────────────────────────────────────────
 .env
 .env.local
 .env.*.local
+backend/.env
+frontend/.env.local
 
-# Python
+# ── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .Python
-env/
 venv/
 .venv/
+env/
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Node
+# ── Node ─────────────────────────────────────────────────────────────────────
 node_modules/
 .next/
 out/
 npm-debug.log*
+yarn-error.log
+.pnpm-debug.log
 
-# Docker volumes (local)
+# ── Runtime / generated files ─────────────────────────────────────────────────
+dump.rdb
+backend/dump.rdb
+frontend/dump.rdb
+*.log
+.logs/
+.webstore.pids
+
+# ── User uploads (runtime data, not source) ───────────────────────────────────
+uploads/
+
+# ── SSL certs ────────────────────────────────────────────────────────────────
+nginx/ssl/
+
+# ── Docker local volumes ──────────────────────────────────────────────────────
 mysql_data/
 minio_data/
+redis_data/
 
-# IDE
+# ── IDE ───────────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
+*.suo
 .DS_Store
 Thumbs.db
 
-# SSL certs (keep outside repo)
-nginx/ssl/
+# ── TypeScript build cache ────────────────────────────────────────────────────
+frontend/tsconfig.tsbuildinfo
