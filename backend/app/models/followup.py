@@ -23,7 +23,10 @@ class FollowUp(Base):
     __tablename__ = "follow_ups"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    quotation_id: Mapped[int] = mapped_column(ForeignKey("quotations.id", ondelete="CASCADE"))
+    quotation_id: Mapped[int | None] = mapped_column(ForeignKey("quotations.id", ondelete="CASCADE"), nullable=True)
+    # Polymorphic link — when linked_type is set, quotation_id may be null
+    linked_type: Mapped[str | None] = mapped_column(String(50), nullable=True)  # "inquiry" | "quotation"
+    linked_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     type: Mapped[FollowUpType] = mapped_column(Enum(FollowUpType))
     status: Mapped[FollowUpStatus] = mapped_column(Enum(FollowUpStatus), default=FollowUpStatus.pending)
     scheduled_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True))

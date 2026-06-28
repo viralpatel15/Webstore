@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Clock, ChevronDown, FileText, Plus, X } from "lucide-react";
+import {
+  Search, Clock, ChevronDown, FileText, Plus, X, Eye,
+  Phone, Mail, MapPin, MessageSquare, Calendar, Trash2, Edit2, Check,
+} from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import PermissionGuard from "@/components/admin/PermissionGuard";
 import { useRouter } from "next/navigation";
@@ -22,6 +25,21 @@ interface Inquiry {
   source: string;
   status: string;
   notes?: string;
+  follow_up_date?: string;
+  assigned_to?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+interface FollowUp {
+  id: number;
+  type: string;
+  status: string;
+  scheduled_at: string;
+  completed_at?: string;
+  notes?: string;
+  outcome?: string;
+  next_followup_date?: string;
   created_at: string;
 }
 
@@ -34,21 +52,32 @@ const STATUS_COLORS: Record<string, string> = {
   lost: "bg-red-100 text-red-700",
 };
 
+const FOLLOWUP_TYPE_COLORS: Record<string, string> = {
+  call: "bg-blue-50 text-blue-700",
+  meeting: "bg-purple-50 text-purple-700",
+  email: "bg-green-50 text-green-700",
+  whatsapp: "bg-emerald-50 text-emerald-700",
+  site_visit: "bg-amber-50 text-amber-700",
+};
+
+const FOLLOWUP_TYPE_ICONS: Record<string, string> = {
+  call: "📞",
+  meeting: "🤝",
+  email: "📧",
+  whatsapp: "💬",
+  site_visit: "🏠",
+};
+
 const STATUS_OPTIONS = ["new", "contacted", "quotation_sent", "negotiation", "won", "lost"];
 const SOURCE_OPTIONS = ["website", "whatsapp", "phone", "walk_in"];
 const SOURCE_ICONS: Record<string, string> = { website: "🌐", whatsapp: "💬", phone: "📞", walk_in: "🚶" };
+const FOLLOWUP_TYPES = ["call", "meeting", "email", "whatsapp", "site_visit"];
+
+// ─── New Inquiry Drawer ───────────────────────────────────────────────────────
 
 function NewInquiryDrawer({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    source: "phone",
-    message: "",
-    notes: "",
-  });
-
+  const [form, setForm] = useState({ name: "", phone: "", email: "", source: "phone", message: "" });
   const set = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   const create = useMutation({
@@ -59,11 +88,7 @@ function NewInquiryDrawer({ onClose }: { onClose: () => void }) {
       source: form.source,
       message: form.message || undefined,
     }).then((r) => r.data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-inquiries"] });
-      toast.success("Inquiry created");
-      onClose();
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-inquiries"] }); toast.success("Inquiry created"); onClose(); },
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to create"),
   });
 
@@ -75,117 +100,347 @@ function NewInquiryDrawer({ onClose }: { onClose: () => void }) {
 
   return (
     <>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 bg-black/40 z-40" />
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="fixed inset-0 bg-black/40 z-40"
-      />
-      <motion.div
-        initial={{ x: "100%" }}
-        animate={{ x: 0 }}
-        exit={{ x: "100%" }}
-        transition={{ type: "tween", duration: 0.3 }}
+        initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.3 }}
         className="fixed right-0 inset-y-0 w-full max-w-md bg-white z-50 shadow-2xl flex flex-col"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h2 className="font-heading font-semibold text-gray-900 text-lg">New Inquiry</h2>
           <button onClick={onClose} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><X size={18} /></button>
         </div>
-
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-          {/* Name */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1.5">Customer Name <span className="text-red-400">*</span></label>
-            <input
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder="e.g. Rajesh Sharma"
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
+            <input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Rajesh Sharma" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
           </div>
-
-          {/* Phone + Email */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Phone</label>
-              <input
-                value={form.phone}
-                onChange={(e) => set("phone", e.target.value)}
-                placeholder="+91 XXXXX XXXXX"
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-              />
+              <input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+91 XXXXX XXXXX" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Email</label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => set("email", e.target.value)}
-                placeholder="optional"
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
-              />
+              <input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="optional" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400" />
             </div>
           </div>
-
-          {/* Source */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1.5">Source</label>
             <div className="grid grid-cols-2 gap-2">
               {SOURCE_OPTIONS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => set("source", s)}
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
-                    form.source === s
-                      ? "border-primary-400 bg-primary-50 text-primary-700"
-                      : "border-gray-200 text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  <span>{SOURCE_ICONS[s]}</span>
-                  <span className="capitalize">{s.replace("_", " ")}</span>
+                <button key={s} type="button" onClick={() => set("source", s)}
+                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${form.source === s ? "border-primary-400 bg-primary-50 text-primary-700" : "border-gray-200 text-gray-600 hover:border-gray-300"}`}>
+                  <span>{SOURCE_ICONS[s]}</span><span className="capitalize">{s.replace("_", " ")}</span>
                 </button>
               ))}
             </div>
           </div>
-
-          {/* Message */}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1.5">Message / Requirement</label>
-            <textarea
-              value={form.message}
-              onChange={(e) => set("message", e.target.value)}
-              placeholder="What products or services is the customer interested in?"
-              rows={4}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
+            <textarea value={form.message} onChange={(e) => set("message", e.target.value)} placeholder="What products or services is the customer interested in?" rows={4} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-400" />
           </div>
         </form>
-
         <div className="px-6 py-4 border-t border-gray-100 flex gap-3">
-          <button
-            onClick={handleSubmit}
-            disabled={create.isPending}
-            className="flex-1 bg-primary-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-primary-700 disabled:opacity-50 transition-colors"
-          >
+          <button onClick={handleSubmit} disabled={create.isPending} className="flex-1 bg-primary-600 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-primary-700 disabled:opacity-50 transition-colors">
             {create.isPending ? "Saving…" : "Create Inquiry"}
           </button>
-          <button onClick={onClose} className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50">
-            Cancel
-          </button>
+          <button onClick={onClose} className="px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
         </div>
       </motion.div>
     </>
   );
 }
 
+// ─── Inquiry Detail Drawer ────────────────────────────────────────────────────
+
+function InquiryDetailDrawer({ inquiry, onClose }: { inquiry: Inquiry; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [editingFu, setEditingFu] = useState<FollowUp | null>(null);
+  const [fuForm, setFuForm] = useState({ type: "call", scheduled_at: "", notes: "" });
+  const [showAddFu, setShowAddFu] = useState(false);
+
+  const { data: followups, isLoading: fuLoading } = useQuery<FollowUp[]>({
+    queryKey: ["followups", inquiry.id],
+    queryFn: () => api.get("/follow-ups", { params: { linked_type: "inquiry", linked_id: inquiry.id, size: 100 } }).then((r) => r.data?.items ?? r.data),
+  });
+
+  const addFu = useMutation({
+    mutationFn: () => api.post("/follow-ups", {
+      linked_type: "inquiry",
+      linked_id: inquiry.id,
+      type: fuForm.type,
+      scheduled_at: fuForm.scheduled_at || undefined,
+      notes: fuForm.notes || undefined,
+    }).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["followups", inquiry.id] });
+      toast.success("Follow-up added");
+      setFuForm({ type: "call", scheduled_at: "", notes: "" });
+      setShowAddFu(false);
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed"),
+  });
+
+  const updateFu = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: object }) => api.patch(`/follow-ups/${id}`, data).then((r) => r.data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["followups", inquiry.id] }); toast.success("Updated"); setEditingFu(null); },
+    onError: () => toast.error("Failed to update"),
+  });
+
+  const deleteFu = useMutation({
+    mutationFn: (id: number) => api.delete(`/follow-ups/${id}`),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["followups", inquiry.id] }); toast.success("Deleted"); },
+    onError: () => toast.error("Failed to delete"),
+  });
+
+  const startEdit = (fu: FollowUp) => {
+    setEditingFu(fu);
+    setFuForm({
+      type: fu.type,
+      scheduled_at: fu.scheduled_at ? fu.scheduled_at.slice(0, 16) : "",
+      notes: fu.notes || "",
+    });
+    setShowAddFu(false);
+  };
+
+  return (
+    <>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="fixed inset-0 bg-black/40 z-40" />
+      <motion.div
+        initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.3 }}
+        className="fixed right-0 inset-y-0 w-full max-w-lg bg-white z-50 shadow-2xl flex flex-col"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <div>
+            <h2 className="font-heading font-semibold text-gray-900 text-lg">{inquiry.inquiry_number}</h2>
+            <p className="text-xs text-gray-400">{formatDate(inquiry.created_at)}</p>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><X size={18} /></button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">
+          {/* Inquiry Info */}
+          <div className="p-6 space-y-4 border-b border-gray-100">
+            <div className="flex items-center gap-2">
+              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${STATUS_COLORS[inquiry.status] || "bg-gray-100 text-gray-600"}`}>
+                {inquiry.status.replace("_", " ")}
+              </span>
+              <span className="text-xs text-gray-400 capitalize">{SOURCE_ICONS[inquiry.source]} {inquiry.source.replace("_", " ")}</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="flex items-start gap-2">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center shrink-0 mt-0.5">
+                  <MessageSquare size={13} className="text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-xs text-gray-400">Name</p>
+                  <p className="font-medium text-gray-800">{inquiry.name}</p>
+                </div>
+              </div>
+
+              {inquiry.phone && (
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center shrink-0 mt-0.5">
+                    <Phone size={13} className="text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">Phone</p>
+                    <p className="font-medium text-gray-800">{inquiry.phone}</p>
+                  </div>
+                </div>
+              )}
+
+              {inquiry.email && (
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center shrink-0 mt-0.5">
+                    <Mail size={13} className="text-purple-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">Email</p>
+                    <p className="font-medium text-gray-800">{inquiry.email}</p>
+                  </div>
+                </div>
+              )}
+
+              {inquiry.follow_up_date && (
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center shrink-0 mt-0.5">
+                    <Calendar size={13} className="text-amber-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-400">Follow-up Date</p>
+                    <p className="font-medium text-gray-800">{formatDate(inquiry.follow_up_date)}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {inquiry.message && (
+              <div className="bg-gray-50 rounded-xl p-3">
+                <p className="text-xs text-gray-400 mb-1">Message</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{inquiry.message}</p>
+              </div>
+            )}
+
+            {inquiry.notes && (
+              <div className="bg-amber-50 rounded-xl p-3">
+                <p className="text-xs text-amber-600 mb-1">Notes</p>
+                <p className="text-sm text-amber-800 whitespace-pre-wrap">{inquiry.notes}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Follow-ups */}
+          <div className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-gray-800 text-sm">Follow-ups</h3>
+              <button
+                onClick={() => { setShowAddFu(true); setEditingFu(null); setFuForm({ type: "call", scheduled_at: "", notes: "" }); }}
+                className="flex items-center gap-1 text-xs bg-primary-50 text-primary-700 border border-primary-200 px-3 py-1.5 rounded-lg hover:bg-primary-100 transition-colors font-medium"
+              >
+                <Plus size={12} /> Schedule Call / Follow-up
+              </button>
+            </div>
+
+            {/* Add / Edit form */}
+            <AnimatePresence>
+              {(showAddFu || editingFu) && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden mb-4"
+                >
+                  <div className="bg-blue-50 rounded-xl p-4 space-y-3">
+                    <p className="text-xs font-semibold text-blue-800">{editingFu ? "Edit Follow-up" : "New Follow-up"}</p>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                      <div className="flex flex-wrap gap-2">
+                        {FOLLOWUP_TYPES.map((t) => (
+                          <button key={t} type="button" onClick={() => setFuForm((f) => ({ ...f, type: t }))}
+                            className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors ${fuForm.type === t ? "border-blue-400 bg-blue-100 text-blue-700" : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"}`}>
+                            {FOLLOWUP_TYPE_ICONS[t]} {t.replace("_", " ")}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Scheduled At</label>
+                      <input
+                        type="datetime-local"
+                        value={fuForm.scheduled_at}
+                        onChange={(e) => setFuForm((f) => ({ ...f, scheduled_at: e.target.value }))}
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Notes</label>
+                      <textarea
+                        value={fuForm.notes}
+                        onChange={(e) => setFuForm((f) => ({ ...f, notes: e.target.value }))}
+                        placeholder="What to discuss, follow-up goal..."
+                        rows={2}
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+                      />
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          if (editingFu) {
+                            updateFu.mutate({ id: editingFu.id, data: { type: fuForm.type, scheduled_at: fuForm.scheduled_at || undefined, notes: fuForm.notes || undefined } });
+                          } else {
+                            addFu.mutate();
+                          }
+                        }}
+                        disabled={addFu.isPending || updateFu.isPending}
+                        className="flex-1 bg-blue-600 text-white rounded-lg py-2 text-xs font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                      >
+                        {(addFu.isPending || updateFu.isPending) ? "Saving…" : editingFu ? "Update" : "Add Follow-up"}
+                      </button>
+                      <button
+                        onClick={() => { setShowAddFu(false); setEditingFu(null); }}
+                        className="px-3 py-2 border border-gray-200 bg-white rounded-lg text-xs text-gray-600 hover:bg-gray-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Follow-up list */}
+            {fuLoading ? (
+              <div className="space-y-2">
+                {[1, 2].map((i) => <div key={i} className="h-16 bg-gray-100 rounded-xl animate-pulse" />)}
+              </div>
+            ) : !followups?.length ? (
+              <div className="text-center py-8 text-gray-400 text-sm">No follow-ups yet. Schedule the first one!</div>
+            ) : (
+              <div className="space-y-3">
+                {followups.map((fu) => (
+                  <div key={fu.id} className="bg-gray-50 rounded-xl p-3.5 relative group">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${FOLLOWUP_TYPE_COLORS[fu.type] || "bg-gray-100 text-gray-600"}`}>
+                            {FOLLOWUP_TYPE_ICONS[fu.type]} {fu.type.replace("_", " ")}
+                          </span>
+                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${fu.status === "completed" ? "bg-green-100 text-green-700" : fu.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>
+                            {fu.status}
+                          </span>
+                        </div>
+                        {fu.scheduled_at && (
+                          <p className="text-xs text-gray-500 flex items-center gap-1">
+                            <Calendar size={10} /> {formatDate(fu.scheduled_at)}
+                          </p>
+                        )}
+                        {fu.notes && <p className="text-sm text-gray-700 mt-1">{fu.notes}</p>}
+                        {fu.outcome && (
+                          <p className="text-xs text-green-700 bg-green-50 rounded-lg px-2 py-1 mt-1">{fu.outcome}</p>
+                        )}
+                      </div>
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        {fu.status === "pending" && (
+                          <button
+                            onClick={() => updateFu.mutate({ id: fu.id, data: { status: "completed" } })}
+                            title="Mark completed"
+                            className="w-7 h-7 rounded-lg bg-green-50 text-green-600 flex items-center justify-center hover:bg-green-100"
+                          >
+                            <Check size={12} />
+                          </button>
+                        )}
+                        <button onClick={() => startEdit(fu)} className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100">
+                          <Edit2 size={12} />
+                        </button>
+                        <button onClick={() => { if (confirm("Delete this follow-up?")) deleteFu.mutate(fu.id); }} className="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100">
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
+
 export default function AdminInquiriesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [showNew, setShowNew] = useState(false);
+  const [viewInquiry, setViewInquiry] = useState<Inquiry | null>(null);
   const qc = useQueryClient();
   const router = useRouter();
 
@@ -241,7 +496,7 @@ export default function AdminInquiriesPage() {
                   <th className="px-5 py-3 text-left font-semibold text-gray-600">Source</th>
                   <th className="px-5 py-3 text-left font-semibold text-gray-600">Date</th>
                   <th className="px-5 py-3 text-left font-semibold text-gray-600">Status</th>
-                  <th className="px-5 py-3 text-left font-semibold text-gray-600">Action</th>
+                  <th className="px-5 py-3 text-left font-semibold text-gray-600">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -279,20 +534,29 @@ export default function AdminInquiriesPage() {
                           </select>
                         </td>
                         <td className="px-5 py-4">
-                          <button
-                            onClick={() => {
-                              const params = new URLSearchParams();
-                              if (inq.name) params.set("customer_name", inq.name);
-                              if (inq.customer_id) params.set("customer_id", String(inq.customer_id));
-                              params.set("inquiry_id", String(inq.id));
-                              params.set("inquiry_number", inq.inquiry_number);
-                              router.push(`/admin/quotations/new?${params.toString()}`);
-                            }}
-                            title="Convert to Quotation"
-                            className="inline-flex items-center gap-1.5 text-xs bg-primary-50 text-primary-700 border border-primary-200 rounded-lg px-3 py-1.5 hover:bg-primary-100 transition-colors font-medium"
-                          >
-                            <FileText size={13} /> Quote
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => setViewInquiry(inq)}
+                              title="View details & follow-ups"
+                              className="inline-flex items-center gap-1 text-xs bg-gray-50 text-gray-700 border border-gray-200 rounded-lg px-2.5 py-1.5 hover:bg-gray-100 transition-colors font-medium"
+                            >
+                              <Eye size={13} /> View
+                            </button>
+                            <button
+                              onClick={() => {
+                                const params = new URLSearchParams();
+                                if (inq.name) params.set("customer_name", inq.name);
+                                if (inq.customer_id) params.set("customer_id", String(inq.customer_id));
+                                params.set("inquiry_id", String(inq.id));
+                                params.set("inquiry_number", inq.inquiry_number);
+                                router.push(`/admin/quotations/new?${params.toString()}`);
+                              }}
+                              title="Convert to Quotation"
+                              className="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-700 border border-primary-200 rounded-lg px-2.5 py-1.5 hover:bg-primary-100 transition-colors font-medium"
+                            >
+                              <FileText size={13} /> Quote
+                            </button>
+                          </div>
                         </td>
                       </motion.tr>
                     ))}
@@ -312,6 +576,9 @@ export default function AdminInquiriesPage() {
 
       <AnimatePresence>
         {showNew && <NewInquiryDrawer onClose={() => setShowNew(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {viewInquiry && <InquiryDetailDrawer inquiry={viewInquiry} onClose={() => setViewInquiry(null)} />}
       </AnimatePresence>
     </PermissionGuard></AdminLayout>
   );

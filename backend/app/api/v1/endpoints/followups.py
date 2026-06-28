@@ -1,13 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from sqlalchemy.orm import selectinload
 from typing import Optional
 from datetime import datetime, timezone
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from app.core.database import get_db
-from app.api.deps import get_current_user, require_admin_or_sales
+from app.api.deps import require_admin_or_sales
 from app.models.user import User
 from app.models.followup import FollowUp, FollowUpType, FollowUpStatus
 from app.schemas.common import PaginatedResponse
@@ -16,11 +15,23 @@ router = APIRouter(prefix="/follow-ups", tags=["follow-ups"])
 
 
 class FollowUpCreate(BaseModel):
-    quotation_id: int
+    # Quotation-based (legacy)
+    quotation_id: Optional[int] = None
+    # Polymorphic link (new) — use either quotation_id OR linked_type+linked_id
+    linked_type: Optional[str] = None  # "inquiry" | "quotation"
+    linked_id: Optional[int] = None
     type: FollowUpType
-    scheduled_at: datetime
+    scheduled_at: Optional[datetime] = None
     assigned_to: Optional[int] = None
     notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_link(self):
+        has_quotation = self.quotation_id is not None
+        has_polymorphic = self.linked_type is not None and self.linked_id is not None
+        if not has_quotation and not has_polymorphic:
+            raise ValueError("Provide either quotation_id or linked_type + linked_id")
+        return self
 
 
 class FollowUpUpdate(BaseModel):
@@ -35,10 +46,12 @@ class FollowUpUpdate(BaseModel):
 
 class FollowUpOut(BaseModel):
     id: int
-    quotation_id: int
+    quotation_id: Optional[int]
+    linked_type: Optional[str]
+    linked_id: Optional[int]
     type: FollowUpType
     status: FollowUpStatus
-    scheduled_at: datetime
+    scheduled_at: Optional[datetime]
     completed_at: Optional[datetime]
     assigned_to: Optional[int]
     notes: Optional[str]
@@ -58,6 +71,8 @@ async def create_followup(
 ):
     fu = FollowUp(
         quotation_id=payload.quotation_id,
+        linked_type=payload.linked_type,
+        linked_id=payload.linked_id,
         type=payload.type,
         scheduled_at=payload.scheduled_at,
         assigned_to=payload.assigned_to or current_user.id,
@@ -75,6 +90,8 @@ async def list_followups(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
     quotation_id: Optional[int] = None,
+    linked_type: Optional[str] = None,
+    linked_id: Optional[int] = None,
     status: Optional[FollowUpStatus] = None,
     assigned_to: Optional[int] = None,
     db: AsyncSession = Depends(get_db),
@@ -83,6 +100,10 @@ async def list_followups(
     query = select(FollowUp)
     if quotation_id:
         query = query.where(FollowUp.quotation_id == quotation_id)
+    if linked_type:
+        query = query.where(FollowUp.linked_type == linked_type)
+    if linked_id:
+        query = query.where(FollowUp.linked_id == linked_id)
     if status:
         query = query.where(FollowUp.status == status)
     if assigned_to:
