@@ -29,6 +29,8 @@ export default function ProductsPage() {
   const [sort, setSort] = useState("created_at_desc");
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // true while we're still resolving a ?category= slug from the URL
+  const [resolving, setResolving] = useState(() => !!searchParams.get("category"));
   const addItem = useCartStore((s) => s.addItem);
 
   const [sortBy, sortOrder] = sort.includes("_") ? [sort.split("_").slice(0, -1).join("_"), sort.split("_").pop()] : ["created_at", "desc"];
@@ -39,9 +41,12 @@ export default function ProductsPage() {
   // Resolve ?category=<slug> from the URL into a categoryId once categories load
   useEffect(() => {
     const slug = searchParams.get("category");
-    if (!slug || !categories) return;
-    const match = categories.find((c: { id: number; slug: string }) => c.slug === slug);
-    if (match) setCategoryId(match.id);
+    if (!categories) return;
+    if (slug) {
+      const match = categories.find((c: { id: number; slug: string }) => c.slug === slug);
+      if (match) setCategoryId(match.id);
+    }
+    setResolving(false);
   }, [searchParams, categories]);
 
   const { data, isFetching } = useQuery({
@@ -51,6 +56,7 @@ export default function ProductsPage() {
         params: { search: search || undefined, category_id: categoryId, brand_id: brandId, sort_by: sortBy, sort_order: sortOrder, page, size: 16 },
       }).then((r) => r.data),
     placeholderData: (prev) => prev,
+    enabled: !resolving,
   });
 
   const FilterContent = () => (
