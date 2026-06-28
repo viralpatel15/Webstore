@@ -1,360 +1,442 @@
-# Feature Testing Guide
+# UI Testing Guide — Live Browser Walkthroughs
 
-**Prerequisites:** All services running via `./start-dev.sh`
+Test as a real user would. Open a browser, follow each step exactly, and verify the expected result.
+
+**Start the app first:**
+```bash
+./start-dev.sh
+```
 - Frontend: http://localhost:3000
 - API Docs: http://localhost:8000/api/v1/docs
-- Default admin: `admin@jacuzzi.com` / `Admin@1234`
+
+**Default credentials:**
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@example.com | Admin@1234 |
+| Customer | register a new account | — |
 
 ---
 
-## 1. Authentication
+## Part 1 — Customer Journey
 
-### 1.1 Register
-1. Go to `/register`
-2. Fill name, email, password (must include uppercase + digit + special char), phone
-3. **Expected:** Account created, redirected to login or dashboard
-
-### 1.2 Login
-1. Go to `/login` → login as admin
-2. Open DevTools → Application → Local Storage
-3. **Expected:** `access_token`, `refresh_token`, `jacuzzi-auth` all present
-
-### 1.3 Token Refresh
-1. Login fresh (ensures tokens are valid)
-2. Delete only `access_token` from localStorage (keep `refresh_token`)
-3. Navigate to any admin page (e.g., Admin Dashboard)
-4. Watch Network tab
-5. **Expected:** `POST /auth/refresh` fires, original request retries, new `access_token` appears in localStorage
-
-### 1.4 Expired Refresh Token Handling
-1. Delete both `access_token` AND `refresh_token` from localStorage
-2. Navigate to any admin page
-3. **Expected:** Redirected to `/login` automatically
-
-### 1.5 Brute-Force Lockout
-1. Go to `/login`
-2. Enter correct email, wrong password 5 times
-3. **Expected:** Account locked for 30 minutes, error message shown
-
-### 1.6 Token Expiry (24h)
-1. Login → copy `access_token` → decode at jwt.io
-2. **Expected:** `exp` = login_time + 86400 seconds, `type: "access"`
-
-### 1.7 Forgot Password
-1. Go to `/forgot-password` → enter registered email
-2. **Expected:** Reset email queued (or warning logged if SMTP not configured)
+Test everything a real customer does, from discovery to order.
 
 ---
 
-## 2. Public Storefront
+### 1.1 Browse the storefront (no login)
 
-### 2.1 Home Page
-1. Go to http://localhost:3000
-2. **Expected:** Hero, featured products, categories, brands sections visible
+**URL:** http://localhost:3000
 
-### 2.2 Product Listing (Public)
-1. Go to `/products`
-2. **Expected:** Only `is_active=true AND is_published=true` products shown
-3. Test search, category filter, price range, sort by price/views/date
-
-### 2.3 Product Detail
-1. Click any product → go to `/products/{slug}`
-2. **Expected:** Images carousel, description, variants, price displayed
-3. Refresh page → view count should increment
-
-### 2.4 Cart
-1. Add product to cart
-2. Change quantity → remove item
-3. Refresh page
-4. **Expected:** Cart contents persists after refresh (Zustand persist)
-
-### 2.5 Checkout & Order
-1. Login as customer → add items to cart → go to `/orders/checkout`
-2. Fill shipping address → Place Order
-3. **Expected:** Order created (201), redirected to `/orders/success`, no 500 error
-4. Even if Celery/Redis not running, order should succeed
-
-### 2.6 Contact / Public Inquiry
-1. Go to `/contact` → fill form (no login needed) → submit
-2. **Expected:** Inquiry appears in Admin → Inquiries with status `new`
-
-### 2.7 Service Booking
-1. Go to `/services` → fill booking form → submit
-2. **Expected:** Booking appears in Admin → Services
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open the homepage | Hero section, featured products, categories, and brands sections are all visible |
+| 2 | Click a category tile | Products page loads pre-filtered by that category |
+| 3 | Go to `/products` | Full product grid with search bar and filters |
+| 4 | Type a product name in search | Grid updates live as you type |
+| 5 | Use the price range filter | Only products in that range show |
+| 6 | Click **Sort by: Price (Low→High)** | Products reorder correctly |
+| 7 | Click any product card | Goes to `/products/{slug}` — detail page loads |
+| 8 | On detail page | Images, description, price, and variants visible |
+| 9 | Refresh the detail page | Page still loads (no hydration error in console) |
+| 10 | Go to `/about` | About page renders without errors |
+| 11 | Go to `/gallery` | Gallery images load |
 
 ---
 
-## 3. Customer Dashboard
+### 1.2 Submit a public inquiry (no login)
 
-1. Login as customer → go to `/dashboard`
-2. **Expected:** Overview of own orders, inquiries, bookings
-3. `/dashboard/orders` — only own orders
-4. `/dashboard/services` — only own bookings
-5. `/dashboard/profile` — edit own profile
+**URL:** http://localhost:3000/contact
 
----
-
-## 4. Admin — Dashboard
-
-1. Login as admin → go to `/admin`
-2. **Expected:** KPI cards with real numbers:
-   - Total orders, revenue, pending quotations
-   - Active inquiries, service bookings, registered users
-3. Charts below: monthly quotation bar, pipeline pie, created vs converted line, top products horizontal bars
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Fill in Name, Email, Phone, Message | No validation errors on valid input |
+| 2 | Leave Email blank → Submit | Validation error shown, form not submitted |
+| 3 | Fill all fields correctly → Submit | Success message shown |
+| 4 | Login as admin → go to `/admin/inquiries` | New inquiry appears with status **New** and an `INQ-` number |
 
 ---
 
-## 5. Admin — Products
+### 1.3 Register a new customer account
 
-### 5.1 Create Product
-1. Admin → Products → **Add Product**
-2. Fill name, SKU, price → Save
-3. **Expected:** Product appears in list with **Active / Draft** badges
+**URL:** http://localhost:3000/register
 
-### 5.2 Upload Image
-1. Edit the new product → upload image
-2. **Expected:** First image auto-becomes primary
-
-### 5.3 Publish
-1. Edit product → check **Published** → Save
-2. Go to public `/products`
-3. **Expected:** Product now visible
-
-### 5.4 Active / Inactive (Soft Delete)
-1. Delete product from admin list
-2. **Expected:** Disappears from both admin list and public store
-
-### 5.5 Admin List Shows Drafts
-1. Create product, leave **Published** unchecked
-2. Admin list shows it with **Draft** badge
-3. Public `/products` does NOT show it
-
-### 5.6 Edit Existing
-1. Edit a product → change price → save
-2. Reopen modal
-3. **Expected:** New price shown, not old value (modal remounts via `key` prop)
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Enter name, email, weak password (e.g. `abc`) → Submit | Error: password too weak |
+| 2 | Enter a strong password (`Test@1234`) | No error |
+| 3 | Enter an email already in use → Submit | Error: email already registered |
+| 4 | Fill all fields correctly → Submit | Account created, redirected to login or dashboard |
 
 ---
 
-## 6. Admin — Inquiries
+### 1.4 Login
 
-### 6.1 View & Search
-1. Admin → Inquiries
-2. Search by name, phone, email, or inquiry number
-3. **Expected:** Filtered results
+**URL:** http://localhost:3000/login
 
-### 6.2 Create Manually
-1. **New Inquiry** drawer → fill fields → submit
-2. **Expected:** Appears in list with auto-generated `INQ-` number
-
-### 6.3 Update Status
-1. Open inquiry → change status (contacted, won, lost, etc.)
-2. **Expected:** Status updates without page refresh
-
-### 6.4 Add Follow-up
-1. On inquiry detail → add follow-up note with scheduled date
-2. **Expected:** Follow-up saved, appears in follow-up list
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Enter wrong password 5 times | Account locked message after 5th attempt |
+| 2 | Login with correct credentials | Redirected to customer dashboard `/dashboard` |
+| 3 | Open DevTools → Application → Local Storage | `access_token`, `refresh_token`, auth store key all present |
 
 ---
 
-## 7. Admin — Quotations
+### 1.5 Forgot password
 
-### 7.1 Create
-1. Admin → Quotations → **New**
-2. Select customer (search by name/email)
-3. Add line items (search products by name)
-4. Set validity date, terms, notes → Save
-5. **Expected:** Quotation in `draft` status, `QTN-YYYY-NNNN-V1` reference
+**URL:** http://localhost:3000/forgot-password
 
-### 7.2 Submit
-1. Open quotation → **Submit**
-2. **Expected:** Status → `pending_approval` (or `approved` if discount below auto threshold)
-
-### 7.3 Approve
-1. As admin → open submitted quotation → **Approve**
-2. **Expected:** Status → `approved`
-
-### 7.4 Send Email
-1. On approved quotation → **Send Email** → enter recipient
-2. **Expected:** `QuotationSend` record created; email queued (or skipped with log if Celery off)
-
-### 7.5 Customer Portal (Accept/Reject)
-1. Get portal link from send record or generate via API
-2. Open link in incognito (no login needed)
-3. **Expected:** Quotation visible, Accept/Reject buttons work
-
-### 7.6 Download PDF
-1. Open quotation → **Download PDF**
-2. **Expected:** PDF downloads with all line items, GST breakdown, company branding
-
-### 7.7 Revise
-1. On sent quotation → **Revise**
-2. Change a line item → save
-3. **Expected:** `V2` reference created, old marked not latest, revision history shows both
-
-### 7.8 Convert to Order
-1. On approved quotation → **Convert to Order**
-2. **Expected:** Order created, quotation shows "Converted" banner, **View Order** link works
-
-### 7.9 Generate Invoice from Converted Quotation
-1. On converted quotation → **Generate Invoice**
-2. **Expected:** Invoice created and linked
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Enter a registered email → Submit | Success message shown ("check your email") |
+| 2 | Enter a non-existent email → Submit | Same success message (no email enumeration) |
 
 ---
 
-## 8. Admin — Orders
+### 1.6 Cart and checkout
 
-### 8.1 View
-1. Admin → Orders
-2. **Expected:** All orders listed with status badges
-
-### 8.2 Create Manually
-1. **New Order** → search customer → search + add products → submit
-2. **Expected:** Order created on behalf of selected customer
-
-### 8.3 Order Detail
-1. Click eye icon on any order → `/admin/orders/{id}`
-2. **Expected:** 5-step status timeline visible (Placed → Confirmed → Processing → Shipped → Delivered)
-
-### 8.4 Status Transitions
-1. **Confirm Order** → **Mark Processing** → **Mark Shipped** → **Mark Delivered**
-2. **Expected:** Each step shows timestamp in timeline
-
-### 8.5 Tracking Number
-1. On shipped order → click edit icon near tracking → enter number → Save
-2. **Expected:** Tracking number saved
-
-### 8.6 Cancel
-1. On pending/confirmed order → **Cancel**
-2. **Expected:** Status `cancelled`, `cancelled_at` timestamp set
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Go to any product detail page | **Add to Cart** button visible |
+| 2 | Click **Add to Cart** | Cart icon in navbar shows item count |
+| 3 | Go to `/cart` | Cart page shows product, quantity, subtotal |
+| 4 | Change quantity to 2 | Subtotal updates |
+| 5 | Remove the item | Cart shows empty state |
+| 6 | Add 2 different products | Both appear in cart |
+| 7 | Refresh the page | Cart contents survive the refresh (Zustand persist) |
+| 8 | Click **Proceed to Checkout** | Goes to `/orders/checkout` |
+| 9 | Leave Shipping Address blank → Place Order | Validation error, order not submitted |
+| 10 | Fill shipping address → Place Order | Order created → redirected to `/orders/success` |
+| 11 | Check browser console | No red errors |
 
 ---
 
-## 9. Admin — Invoices
+### 1.7 Customer dashboard
 
-### 9.1 Generate from Order
-1. Admin → Invoices → or via Quotation detail → **Generate Invoice**
-2. **Expected:** Invoice with `INV-` number linked to order
+**URL:** http://localhost:3000/dashboard (must be logged in as customer)
 
-### 9.2 Record Payment
-1. Open invoice → **Record Payment** → amount, mode, reference
-2. **Expected:** Payment recorded, balance updated
-
-### 9.3 Download PDF
-1. **Download PDF** on invoice
-2. **Expected:** PDF with GST breakdown, billing info, line items
-
----
-
-## 10. Admin — Services
-
-### 10.1 View
-1. Admin → Services
-2. **Expected:** All bookings listed with `SVC-` numbers
-
-### 10.2 Assign Engineer
-1. Open booking → assign engineer from dropdown
-2. **Expected:** Status → `assigned`
-
-### 10.3 Engineer Updates (Login as Engineer)
-1. Login as engineer → go to `/admin/services`
-2. **Expected:** Only assigned bookings visible
-3. Update status → `in_progress` → `completed`
-
-### 10.4 Before/After Photos
-1. On booking → upload before photo, then after photo
-2. **Expected:** Both images saved with correct type
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open `/dashboard` | Overview cards: orders, inquiries, bookings |
+| 2 | Click **My Orders** → `/dashboard/orders` | Only this customer's orders listed |
+| 3 | Try accessing `/admin` | Redirected away (403 or back to login) |
+| 4 | Go to `/dashboard/services` | Own service bookings listed |
+| 5 | Go to `/dashboard/profile` | Name, email, phone pre-filled |
+| 6 | Change phone number → Save | Saved successfully, persists on refresh |
 
 ---
 
-## 11. Admin — Customers & Users
+### 1.8 Service booking
 
-### 11.1 Customer List
-1. Admin → Customers
-2. **Expected:** All `role=customer` users listed
+**URL:** http://localhost:3000/services (logged in as customer)
 
-### 11.2 Toggle Active
-1. Toggle active on a customer → try logging in as that customer
-2. **Expected:** Login rejected when inactive
-
-### 11.3 Users & Roles
-1. Admin → Users → view all staff
-2. Admin → Roles → create custom role → assign permissions per module
-3. **Expected:** Role appears in user assignment dropdown
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Fill in service type, description, preferred date → Submit | Booking created, success message |
+| 2 | Go to `/dashboard/services` | New booking visible with `SVC-` number |
 
 ---
 
-## 12. Admin — Settings
+### 1.9 Token refresh (silent re-auth)
 
-### 12.1 Company Branding
-1. Admin → Settings → Company
-2. Change company name → Save
-3. **Expected:** Name updates in Navbar, Footer, email templates immediately
-
-### 12.2 Upload Logo
-1. Upload company logo
-2. **Expected:** Logo appears in Navbar and Footer
-
-### 12.3 Pricing Config
-1. Admin → Settings → Pricing
-2. Update category discount (e.g., dealer = 15%)
-3. Create new quotation for a dealer customer
-4. **Expected:** Discount auto-applied to line items
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Log in as customer | Tokens in localStorage |
+| 2 | Open DevTools → Application → Local Storage → delete `access_token` only | `refresh_token` remains |
+| 3 | Open Network tab → navigate to `/dashboard/orders` | `POST /auth/refresh` fires automatically, original request retries, new `access_token` appears |
+| 4 | Delete both `access_token` and `refresh_token` | Redirected to `/login` |
 
 ---
 
-## 13. Role-Based Access Control
+## Part 2 — Admin Journey
 
-| Test | Expected |
-|------|----------|
-| Customer tries GET `/admin/dashboard` | 403 |
-| Sales tries DELETE `/products/{id}` | 403 |
-| Engineer tries GET `/quotations` | 403 |
-| Unauthenticated request to any protected endpoint | 401 |
-| Admin accesses all endpoints | 200 |
-| `data_scope=own` user on orders list | Only sees own orders |
+Login as admin: http://localhost:3000/login → `admin@example.com` / `Admin@1234`
 
 ---
 
-## 14. Edge Cases
+### 2.1 Admin dashboard
 
-| Scenario | Expected |
-|----------|----------|
-| Order placed without Celery/Redis | 201 created, warning in backend logs |
-| Quotation email sent without Celery | Send record created, skipped gracefully |
-| Upload image to non-existent product | 404 |
-| Create product with duplicate SKU | 422 validation error |
-| Submit quotation with no items | 400 "At least one item required" |
-| Convert already-converted quotation | 409 conflict |
-| Access token deleted, refresh token valid | Silent refresh, request retries |
-| Both tokens deleted | Redirect to /login |
-| Rate limit (201+ requests/minute from same IP) | 429 Too Many Requests |
+**URL:** http://localhost:3000/admin
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open `/admin` | KPI cards load: Total Orders, Revenue, Pending Quotations, Inquiries, Bookings, Users |
+| 2 | Check charts below | Monthly quotation bar chart, pipeline pie, top products bars all render with data |
+| 3 | All numbers should be non-zero if you completed Part 1 | Real data from DB, not placeholders |
 
 ---
 
-## 15. Quick Smoke Test (5 minutes)
+### 2.2 Products
+
+**URL:** http://localhost:3000/admin/products
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open the page | Product list with Active/Draft/Published badges |
+| 2 | Click **Add Product** | Slide-in drawer opens |
+| 3 | Submit with no name | Validation error, drawer stays open |
+| 4 | Fill Name, SKU, Price → Save | Product appears in list with **Draft** badge |
+| 5 | Click edit on the new product → upload a JPG image | Image uploads, thumbnail appears |
+| 6 | Try uploading a `.php` or `.exe` file | Error: file type not allowed |
+| 7 | Try uploading a file > 10 MB | Error: file too large |
+| 8 | Tick **Published** → Save | Product gets **Published** badge |
+| 9 | Open new tab → go to `/products` | New product now visible in public store |
+| 10 | Click delete on a product | Product disappears from list and from `/products` |
+| 11 | Search by product name | List filters in real time |
+| 12 | Edit a product → change price → Save → re-open edit | New price shown (not old value) |
+
+---
+
+### 2.3 Inquiries
+
+**URL:** http://localhost:3000/admin/inquiries
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open the page | List of inquiries with `INQ-` numbers, status badges |
+| 2 | Search by name or phone | Filtered results appear |
+| 3 | Click **New Inquiry** | Drawer opens |
+| 4 | Fill in customer details → Submit | New inquiry appears at top with status **New** |
+| 5 | Click an inquiry → change status to **Contacted** | Status badge updates without page reload |
+| 6 | Assign to a staff member | Assignee name appears on the row |
+| 7 | Add a follow-up note with a future date | Follow-up saved, appears in the follow-up list |
+
+---
+
+### 2.4 Quotations — full lifecycle
+
+**URL:** http://localhost:3000/admin/quotations
+
+#### Create
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Click **New Quotation** → `/admin/quotations/new` | Form loads with customer picker and line items table |
+| 2 | Search for a customer by name | Autocomplete shows matching customers |
+| 3 | Add a product line item, set quantity | Unit price auto-fills from product, GST calculated |
+| 4 | Set validity date (e.g. 30 days from now) → Save | Quotation created in **Draft** status with `QTN-YYYY-NNNN-V1` reference |
+
+#### Submit & Approve
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 5 | Open the quotation → click **Submit** | Status changes to **Pending Approval** |
+| 6 | Click **Approve** (as admin) | Status changes to **Approved** |
+
+#### Send to customer
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 7 | Click **Send Email** → enter recipient email | Success message; send log appears in Sends tab |
+| 8 | Click **Download PDF** | PDF downloads with line items, GST, company branding |
+
+#### Customer portal
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 9 | Copy the portal link from the send record | URL with `?token=...` |
+| 10 | Open in an incognito window (no login) | Quotation visible with Accept/Reject buttons |
+| 11 | Click **Accept** | Quotation status changes to **Accepted** |
+
+#### Revise
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 12 | On a sent quotation → click **Revise** | New `V2` quotation created |
+| 13 | Change a line item price → Save | V2 saved; V1 still visible in revision history |
+
+#### Convert to Order
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 14 | On an approved quotation → click **Convert to Order** | Order created; quotation shows **Converted** banner |
+| 15 | Click **View Order** | Goes to the linked order detail page |
+
+---
+
+### 2.5 Orders
+
+**URL:** http://localhost:3000/admin/orders
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | All orders listed with status badges |
+| 2 | Filter by status **Pending** | Only pending orders shown |
+| 3 | Search by order number | Matching order appears |
+| 4 | Click the eye icon on an order | Goes to `/admin/orders/{id}` — 5-step timeline visible |
+| 5 | Click **Confirm Order** | Step 2 lights up with timestamp |
+| 6 | Click **Mark Shipped** | Step 4 lights up; tracking field appears |
+| 7 | Enter a tracking number → Save | Tracking number saved on the order |
+| 8 | Click **Mark Delivered** | Step 5 complete, all timestamps filled |
+| 9 | Click **Cancel** on a pending order | Status changes to Cancelled; cancelled_at set |
+| 10 | Try to cancel a delivered order | Error or button disabled |
+
+---
+
+### 2.6 Invoices
+
+**URL:** http://localhost:3000/admin/invoices
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | Invoice list with `INV-` numbers |
+| 2 | Click **Generate Invoice** from an order detail page | Invoice created, linked to order |
+| 3 | Try generating again on same order | Error: invoice already exists (409) |
+| 4 | Open invoice → click **Record Payment** | Payment modal opens |
+| 5 | Enter amount, payment mode, reference → Save | Payment recorded; balance updates |
+| 6 | Record enough payments to cover the total | Invoice marked **Paid** automatically |
+| 7 | Click **Download PDF** | Invoice PDF downloads with GST breakdown |
+| 8 | Try cancelling a paid invoice | Error: cannot cancel paid invoice |
+
+---
+
+### 2.7 Services
+
+**URL:** http://localhost:3000/admin/services
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | All bookings with `SVC-` numbers |
+| 2 | Open a booking → assign an engineer from the dropdown | Status changes to **Assigned** |
+| 3 | Login as engineer → go to `/admin/services` | Only assigned bookings visible |
+| 4 | Change status to **In Progress** | Badge updates |
+| 5 | Upload a **before** photo | Image saved with type `before` |
+| 6 | Change status to **Completed** → upload **after** photo | Both photos visible on booking |
+
+---
+
+### 2.8 Customers & Users
+
+**URL:** http://localhost:3000/admin/customers
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | All customer accounts listed |
+| 2 | Toggle **Active** off on a customer | Customer account deactivated |
+| 3 | Try logging in as that customer | Login rejected with "account inactive" error |
+| 4 | Toggle back on | Login works again |
+
+**URL:** http://localhost:3000/admin/users
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 5 | Click **Add User** → create a Sales user | Sales user appears in list |
+| 6 | Login as that Sales user | Redirected to admin, but delete/settings buttons hidden |
+| 7 | Go to `/admin/users/activity` | Last login, failed attempts, active status for all staff |
+
+---
+
+### 2.9 Roles & Permissions
+
+**URL:** http://localhost:3000/admin/roles
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | List of roles (admin, sales, engineer, customer) |
+| 2 | Click **New Role** → name it `viewer` | Role created |
+| 3 | Click the role → assign read-only permissions to Products module | Permissions saved |
+| 4 | Go to Users → assign `viewer` role to a user | Role assigned |
+| 5 | Login as that user | Only permitted areas accessible |
+
+---
+
+### 2.10 Reports
+
+**URL:** http://localhost:3000/admin/reports
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | Date range pickers and two action buttons |
+| 2 | Set date range → click **Download Now** | Excel file downloads |
+| 3 | Open the file | 3 sheets: Orders, Quotations, Summary with real data |
+| 4 | Enter an email → click **Email Report** | 202 Accepted; success toast shown |
+
+---
+
+### 2.11 Settings
+
+**URL:** http://localhost:3000/admin/settings
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Change **Company Name** → Save | Navbar and footer update immediately (no page reload needed) |
+| 2 | Upload a company logo | Logo appears in navbar and footer |
+| 3 | Go to **Pricing** tab → update a category discount (e.g. Dealer = 15%) | Saved |
+| 4 | Create a new quotation for a dealer customer | 15% discount auto-applied to line items |
+
+---
+
+### 2.12 Failed Notifications
+
+**URL:** http://localhost:3000/admin/notifications/failed
+
+| Step | What to do | Expected result |
+|------|------------|-----------------|
+| 1 | Open page | List of any failed email/WhatsApp notifications |
+| 2 | Click **Resolve** on one | Marked resolved, removed from list |
+
+---
+
+## Part 3 — Access Control Checks
+
+Verify that each role can only see what it should.
+
+| Test | How to test | Expected |
+|------|-------------|----------|
+| Customer visits `/admin` | Login as customer, navigate to `/admin` | Redirected away (no admin access) |
+| Sales tries to delete a product | Login as sales, go to `/admin/products`, click delete | Button hidden or 403 error |
+| Engineer tries to access quotations | Login as engineer, go to `/admin/quotations` | Redirected or empty (403) |
+| Unauthenticated user visits `/dashboard` | Log out, go to `/dashboard` | Redirected to `/login` |
+| Unauthenticated user visits `/admin` | Log out, go to `/admin` | Redirected to `/login` |
+| Customer tries to see another customer's order | Note your order ID, login as a different customer, visit `/dashboard/orders/{id}` | 403 or order not found |
+
+---
+
+## Part 4 — Edge Cases & Error Handling
+
+| Scenario | How to trigger | Expected |
+|----------|---------------|----------|
+| Place order with Celery/Redis off | Stop Redis, place an order | Order still created (201), warning in backend logs only |
+| Upload non-image as product photo | Try uploading a `.pdf` or `.html` as product image | HTTP 400 "File type not allowed" |
+| Upload file over 10 MB | Try uploading a large video file | HTTP 400 "File too large" |
+| Duplicate order (double-click submit) | On checkout, double-click Place Order very fast | Only one order created (idempotency key) |
+| Delete tokens mid-session | Delete both tokens from localStorage mid-session | Redirect to `/login` on next API call |
+| Submit quotation with no line items | Create quotation, add no products, click Submit | 400 "At least one item required" |
+| Convert already-converted quotation | Click Convert on a quotation already linked to an order | 409 Conflict error shown |
+| Rate limit | Hit an endpoint more than 30 times/minute rapidly | 429 Too Many Requests |
+| Invalid product slug | Visit `/products/this-slug-does-not-exist` | 404 page renders cleanly |
+
+---
+
+## Part 5 — Quick Smoke Test (10 minutes end-to-end)
+
+Run this after any deployment to confirm the core flow is working.
 
 ```
-1. Register → Login as customer → Browse products → Add to cart → Checkout → Place order
-2. Login as admin → Find that order → Confirm → Ship (add tracking) → Deliver
-3. Admin → New Quotation → Submit → Approve → Convert to Order → Generate Invoice → Record Payment
-4. Admin → New Inquiry → Update status → Add follow-up
-5. Admin → Add Product → Upload image → Publish → Verify on public storefront
-6. Admin → Settings → Change company name → Verify in footer
+CUSTOMER FLOW
+─────────────
+1. Register a new account at /register
+2. Browse /products → add 2 items to cart
+3. Go to /orders/checkout → place the order
+4. Check /dashboard/orders → order visible
+5. Submit a contact inquiry at /contact (logged out)
+6. Book a service at /services
+
+ADMIN FLOW
+──────────
+7. Login as admin → verify order appears in /admin/orders
+8. Confirm the order → ship it (add tracking) → deliver it
+9. Create a new quotation → submit → approve → send email → convert to order
+10. Generate an invoice from the converted order → record a payment
+11. Assign the service booking to an engineer
+12. Change company name in /admin/settings → verify it updates in the navbar
 ```
 
 ---
 
-## 16. Automated Tests (Backend)
+## Part 6 — Automated Backend Tests
 
-Run from `backend/` with the venv active:
+These do not require a browser. Run from `backend/` with the venv active:
 
 ```bash
 source venv/bin/activate
 python -m pytest tests/ -v
 ```
 
-Tests use an in-memory SQLite DB — no MySQL, Redis, or Celery required.
+Uses in-memory SQLite — no MySQL, Redis, or Celery required.
 
 | Test file | What it covers |
 |-----------|---------------|
@@ -364,23 +446,10 @@ Tests use an in-memory SQLite DB — no MySQL, Redis, or Celery required.
 | `tests/test_security.py` | JWT round-trips (access/refresh/portal), bcrypt, password strength rules |
 | `tests/test_storage.py` | MIME validation (JPEG accepted, ELF/HTML rejected), 10 MB size limit |
 
-### 16.1 Upload Security Test
-1. Try uploading a `.php` file as a product image
-2. **Expected:** HTTP 400 "File type not allowed"
-
-### 16.2 Report Download Test
-1. Login as admin → go to `/admin/reports`
-2. Set date range (e.g., this month) → click **Download Now**
-3. **Expected:** Excel file downloads with Orders + Quotations + Summary sheets
-
-### 16.3 Report Email Test
-1. Same page → enter email → click **Email Report**
-2. **Expected:** 202 Accepted — report queued (or inline if Celery not running)
-
 ---
 
 ## Update This File When
-- New features are added
-- Test steps change due to UI refactoring
-- New edge cases are discovered
-- New roles or permission scenarios are introduced
+- A new page or feature is added
+- A user flow changes (e.g. checkout steps, quotation lifecycle)
+- New roles or permission rules are introduced
+- A new edge case is discovered in production
