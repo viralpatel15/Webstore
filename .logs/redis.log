@@ -1,0 +1,369 @@
+8906:C 17 Jun 2026 12:59:37.412 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+8906:C 17 Jun 2026 12:59:37.412 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=8906, just started
+8906:C 17 Jun 2026 12:59:37.412 * Configuration loaded
+8906:M 17 Jun 2026 12:59:37.412 * monotonic clock: POSIX clock_gettime
+8906:M 17 Jun 2026 12:59:37.414 # Failed to write PID file: Permission denied
+8906:M 17 Jun 2026 12:59:37.414 * Running mode=standalone, port=6379.
+8906:M 17 Jun 2026 12:59:37.414 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+8906:M 17 Jun 2026 12:59:37.414 * Server initialized
+8906:M 17 Jun 2026 12:59:37.414 * Ready to accept connections tcp
+8906:M 17 Jun 2026 13:21:40.105 * User requested shutdown...
+8906:M 17 Jun 2026 13:21:40.106 * Saving the final RDB snapshot before exiting.
+8906:M 17 Jun 2026 13:21:40.106 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+8906:M 17 Jun 2026 13:21:40.111 * DB saved on disk
+8906:M 17 Jun 2026 13:21:40.112 * Removing the pid file.
+8906:M 17 Jun 2026 13:21:40.112 # Redis is now ready to exit, bye bye...
+10103:C 17 Jun 2026 13:21:42.254 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+10103:C 17 Jun 2026 13:21:42.254 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=10103, just started
+10103:C 17 Jun 2026 13:21:42.254 * Configuration loaded
+10103:M 17 Jun 2026 13:21:42.255 * monotonic clock: POSIX clock_gettime
+10103:M 17 Jun 2026 13:21:42.256 # Failed to write PID file: Permission denied
+10103:M 17 Jun 2026 13:21:42.256 * Running mode=standalone, port=6379.
+10103:M 17 Jun 2026 13:21:42.256 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+10103:M 17 Jun 2026 13:21:42.256 * Server initialized
+10103:M 17 Jun 2026 13:21:42.256 * Ready to accept connections tcp
+10103:M 17 Jun 2026 13:39:12.955 * User requested shutdown...
+10103:M 17 Jun 2026 13:39:12.955 * Saving the final RDB snapshot before exiting.
+10103:M 17 Jun 2026 13:39:12.956 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+10103:M 17 Jun 2026 13:39:12.963 * DB saved on disk
+10103:M 17 Jun 2026 13:39:12.963 * Removing the pid file.
+10103:M 17 Jun 2026 13:39:12.964 # Redis is now ready to exit, bye bye...
+10957:C 17 Jun 2026 13:39:16.766 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+10957:C 17 Jun 2026 13:39:16.766 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=10957, just started
+10957:C 17 Jun 2026 13:39:16.766 * Configuration loaded
+10957:M 17 Jun 2026 13:39:16.766 * monotonic clock: POSIX clock_gettime
+10957:M 17 Jun 2026 13:39:16.767 # Failed to write PID file: Permission denied
+10957:M 17 Jun 2026 13:39:16.767 * Running mode=standalone, port=6379.
+10957:M 17 Jun 2026 13:39:16.767 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+10957:M 17 Jun 2026 13:39:16.768 * Server initialized
+10957:M 17 Jun 2026 13:39:16.768 * Loading RDB produced by version 8.4.0
+10957:M 17 Jun 2026 13:39:16.768 * RDB age 1056 seconds
+10957:M 17 Jun 2026 13:39:16.768 * RDB memory usage when created 0.84 Mb
+10957:M 17 Jun 2026 13:39:16.768 * Done loading RDB, keys loaded: 0, keys expired: 0.
+10957:M 17 Jun 2026 13:39:16.768 * DB loaded from disk: 0.001 seconds
+10957:M 17 Jun 2026 13:39:16.768 * Ready to accept connections tcp
+10957:M 17 Jun 2026 14:17:18.302 * User requested shutdown...
+10957:M 17 Jun 2026 14:17:18.302 * Saving the final RDB snapshot before exiting.
+10957:M 17 Jun 2026 14:17:18.303 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+10957:M 17 Jun 2026 14:17:18.308 * DB saved on disk
+10957:M 17 Jun 2026 14:17:18.309 * Removing the pid file.
+10957:M 17 Jun 2026 14:17:18.310 # Redis is now ready to exit, bye bye...
+12211:C 17 Jun 2026 14:17:19.471 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+12211:C 17 Jun 2026 14:17:19.471 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=12211, just started
+12211:C 17 Jun 2026 14:17:19.471 * Configuration loaded
+12211:M 17 Jun 2026 14:17:19.472 * monotonic clock: POSIX clock_gettime
+12211:M 17 Jun 2026 14:17:19.473 # Failed to write PID file: Permission denied
+12211:M 17 Jun 2026 14:17:19.473 * Running mode=standalone, port=6379.
+12211:M 17 Jun 2026 14:17:19.473 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+12211:M 17 Jun 2026 14:17:19.474 * Server initialized
+12211:M 17 Jun 2026 14:17:19.474 * Loading RDB produced by version 8.4.0
+12211:M 17 Jun 2026 14:17:19.474 * RDB age 2287 seconds
+12211:M 17 Jun 2026 14:17:19.474 * RDB memory usage when created 0.84 Mb
+12211:M 17 Jun 2026 14:17:19.474 * Done loading RDB, keys loaded: 0, keys expired: 0.
+12211:M 17 Jun 2026 14:17:19.474 * DB loaded from disk: 0.000 seconds
+12211:M 17 Jun 2026 14:17:19.474 * Ready to accept connections tcp
+12211:M 17 Jun 2026 14:17:59.555 * User requested shutdown...
+12211:M 17 Jun 2026 14:17:59.555 * Saving the final RDB snapshot before exiting.
+12211:M 17 Jun 2026 14:17:59.555 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+12211:M 17 Jun 2026 14:17:59.560 * DB saved on disk
+12211:M 17 Jun 2026 14:17:59.560 * Removing the pid file.
+12211:M 17 Jun 2026 14:17:59.560 # Redis is now ready to exit, bye bye...
+12359:C 17 Jun 2026 14:18:00.701 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+12359:C 17 Jun 2026 14:18:00.701 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=12359, just started
+12359:C 17 Jun 2026 14:18:00.701 * Configuration loaded
+12359:M 17 Jun 2026 14:18:00.702 * monotonic clock: POSIX clock_gettime
+12359:M 17 Jun 2026 14:18:00.702 # Failed to write PID file: Permission denied
+12359:M 17 Jun 2026 14:18:00.702 * Running mode=standalone, port=6379.
+12359:M 17 Jun 2026 14:18:00.702 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+12359:M 17 Jun 2026 14:18:00.703 * Server initialized
+12359:M 17 Jun 2026 14:18:00.703 * Loading RDB produced by version 8.4.0
+12359:M 17 Jun 2026 14:18:00.703 * RDB age 1 seconds
+12359:M 17 Jun 2026 14:18:00.703 * RDB memory usage when created 0.84 Mb
+12359:M 17 Jun 2026 14:18:00.703 * Done loading RDB, keys loaded: 0, keys expired: 0.
+12359:M 17 Jun 2026 14:18:00.703 * DB loaded from disk: 0.000 seconds
+12359:M 17 Jun 2026 14:18:00.703 * Ready to accept connections tcp
+12359:signal-handler (1781686953) Received SIGTERM scheduling shutdown...
+12359:M 17 Jun 2026 14:32:33.886 * User requested shutdown...
+12359:M 17 Jun 2026 14:32:33.887 * Saving the final RDB snapshot before exiting.
+12359:M 17 Jun 2026 14:32:33.888 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+12359:M 17 Jun 2026 14:32:33.898 * DB saved on disk
+12359:M 17 Jun 2026 14:32:33.898 * Removing the pid file.
+12359:M 17 Jun 2026 14:32:33.899 # Redis is now ready to exit, bye bye...
+4755:C 17 Jun 2026 19:04:37.311 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4755:C 17 Jun 2026 19:04:37.311 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4755, just started
+4755:C 17 Jun 2026 19:04:37.311 * Configuration loaded
+4755:M 17 Jun 2026 19:04:37.312 * monotonic clock: POSIX clock_gettime
+4755:M 17 Jun 2026 19:04:37.313 # Failed to write PID file: Permission denied
+4755:M 17 Jun 2026 19:04:37.313 * Running mode=standalone, port=6379.
+4755:M 17 Jun 2026 19:04:37.313 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4755:M 17 Jun 2026 19:04:37.313 * Server initialized
+4755:M 17 Jun 2026 19:04:37.314 * Loading RDB produced by version 8.4.0
+4755:M 17 Jun 2026 19:04:37.314 * RDB age 17239 seconds
+4755:M 17 Jun 2026 19:04:37.314 * RDB memory usage when created 0.84 Mb
+4755:M 17 Jun 2026 19:04:37.314 * Done loading RDB, keys loaded: 0, keys expired: 0.
+4755:M 17 Jun 2026 19:04:37.314 * DB loaded from disk: 0.001 seconds
+4755:M 17 Jun 2026 19:04:37.315 * Ready to accept connections tcp
+4755:M 17 Jun 2026 19:19:35.681 * User requested shutdown...
+4755:M 17 Jun 2026 19:19:35.681 * Saving the final RDB snapshot before exiting.
+4755:M 17 Jun 2026 19:19:35.682 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+4755:M 17 Jun 2026 19:19:35.692 * DB saved on disk
+4755:M 17 Jun 2026 19:19:35.692 * Removing the pid file.
+4755:M 17 Jun 2026 19:19:35.692 # Redis is now ready to exit, bye bye...
+6104:C 17 Jun 2026 19:19:36.871 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+6104:C 17 Jun 2026 19:19:36.871 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=6104, just started
+6104:C 17 Jun 2026 19:19:36.871 * Configuration loaded
+6104:M 17 Jun 2026 19:19:36.872 * monotonic clock: POSIX clock_gettime
+6104:M 17 Jun 2026 19:19:36.873 # Failed to write PID file: Permission denied
+6104:M 17 Jun 2026 19:19:36.873 * Running mode=standalone, port=6379.
+6104:M 17 Jun 2026 19:19:36.873 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+6104:M 17 Jun 2026 19:19:36.874 * Server initialized
+6104:M 17 Jun 2026 19:19:36.874 * Ready to accept connections tcp
+6104:M 17 Jun 2026 20:10:06.798 * User requested shutdown...
+6104:M 17 Jun 2026 20:10:06.799 * Saving the final RDB snapshot before exiting.
+6104:M 17 Jun 2026 20:10:06.799 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+6104:M 17 Jun 2026 20:10:06.810 * DB saved on disk
+6104:M 17 Jun 2026 20:10:06.810 * Removing the pid file.
+6104:M 17 Jun 2026 20:10:06.811 # Redis is now ready to exit, bye bye...
+7856:C 17 Jun 2026 20:10:08.027 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+7856:C 17 Jun 2026 20:10:08.027 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=7856, just started
+7856:C 17 Jun 2026 20:10:08.027 * Configuration loaded
+7856:M 17 Jun 2026 20:10:08.028 * monotonic clock: POSIX clock_gettime
+7856:M 17 Jun 2026 20:10:08.029 # Failed to write PID file: Permission denied
+7856:M 17 Jun 2026 20:10:08.029 * Running mode=standalone, port=6379.
+7856:M 17 Jun 2026 20:10:08.029 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+7856:M 17 Jun 2026 20:10:08.029 * Server initialized
+7856:M 17 Jun 2026 20:10:08.030 * Loading RDB produced by version 8.4.0
+7856:M 17 Jun 2026 20:10:08.030 * RDB age 3033 seconds
+7856:M 17 Jun 2026 20:10:08.030 * RDB memory usage when created 0.84 Mb
+7856:M 17 Jun 2026 20:10:08.030 * Done loading RDB, keys loaded: 0, keys expired: 0.
+7856:M 17 Jun 2026 20:10:08.030 * DB loaded from disk: 0.000 seconds
+7856:M 17 Jun 2026 20:10:08.030 * Ready to accept connections tcp
+7856:signal-handler (1781716724) Received SIGTERM scheduling shutdown...
+7856:M 17 Jun 2026 22:48:44.562 * User requested shutdown...
+7856:M 17 Jun 2026 22:48:44.563 * Saving the final RDB snapshot before exiting.
+7856:M 17 Jun 2026 22:48:44.565 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+7856:M 17 Jun 2026 22:48:44.574 * DB saved on disk
+7856:M 17 Jun 2026 22:48:44.575 * Removing the pid file.
+7856:M 17 Jun 2026 22:48:44.576 # Redis is now ready to exit, bye bye...
+4815:C 20 Jun 2026 21:11:24.340 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4815:C 20 Jun 2026 21:11:24.341 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4815, just started
+4815:C 20 Jun 2026 21:11:24.341 * Configuration loaded
+4815:M 20 Jun 2026 21:11:24.342 * monotonic clock: POSIX clock_gettime
+4815:M 20 Jun 2026 21:11:24.343 # Failed to write PID file: Permission denied
+4815:M 20 Jun 2026 21:11:24.343 * Running mode=standalone, port=6379.
+4815:M 20 Jun 2026 21:11:24.343 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4815:M 20 Jun 2026 21:11:24.344 * Server initialized
+4815:M 20 Jun 2026 21:11:24.344 * Loading RDB produced by version 8.4.0
+4815:M 20 Jun 2026 21:11:24.344 * RDB age 253360 seconds
+4815:M 20 Jun 2026 21:11:24.344 * RDB memory usage when created 0.82 Mb
+4815:M 20 Jun 2026 21:11:24.344 * Done loading RDB, keys loaded: 0, keys expired: 0.
+4815:M 20 Jun 2026 21:11:24.344 * DB loaded from disk: 0.001 seconds
+4815:M 20 Jun 2026 21:11:24.345 * Ready to accept connections tcp
+4815:signal-handler (1782019989) Received SIGTERM scheduling shutdown...
+4815:M 21 Jun 2026 11:03:09.841 * User requested shutdown...
+4815:M 21 Jun 2026 11:03:09.842 * Saving the final RDB snapshot before exiting.
+4815:M 21 Jun 2026 11:03:09.845 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+4815:M 21 Jun 2026 11:03:09.854 * DB saved on disk
+4815:M 21 Jun 2026 11:03:09.855 * Removing the pid file.
+4815:M 21 Jun 2026 11:03:09.856 # Redis is now ready to exit, bye bye...
+3592:C 21 Jun 2026 20:51:13.259 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+3592:C 21 Jun 2026 20:51:13.259 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=3592, just started
+3592:C 21 Jun 2026 20:51:13.259 * Configuration loaded
+3592:M 21 Jun 2026 20:51:13.260 * monotonic clock: POSIX clock_gettime
+3592:M 21 Jun 2026 20:51:13.261 # Failed to write PID file: Permission denied
+3592:M 21 Jun 2026 20:51:13.261 * Running mode=standalone, port=6379.
+3592:M 21 Jun 2026 20:51:13.261 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+3592:M 21 Jun 2026 20:51:13.262 * Server initialized
+3592:M 21 Jun 2026 20:51:13.263 * Loading RDB produced by version 8.4.0
+3592:M 21 Jun 2026 20:51:13.263 * RDB age 35284 seconds
+3592:M 21 Jun 2026 20:51:13.263 * RDB memory usage when created 0.82 Mb
+3592:M 21 Jun 2026 20:51:13.263 * Done loading RDB, keys loaded: 0, keys expired: 0.
+3592:M 21 Jun 2026 20:51:13.263 * DB loaded from disk: 0.001 seconds
+3592:M 21 Jun 2026 20:51:13.263 * Ready to accept connections tcp
+3592:M 22 Jun 2026 08:06:16.223 * User requested shutdown...
+3592:M 22 Jun 2026 08:06:16.224 * Saving the final RDB snapshot before exiting.
+3592:M 22 Jun 2026 08:06:16.224 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+3592:M 22 Jun 2026 08:06:16.230 * DB saved on disk
+3592:M 22 Jun 2026 08:06:16.231 * Removing the pid file.
+3592:M 22 Jun 2026 08:06:16.231 # Redis is now ready to exit, bye bye...
+18899:C 22 Jun 2026 08:06:20.097 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+18899:C 22 Jun 2026 08:06:20.097 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=18899, just started
+18899:C 22 Jun 2026 08:06:20.097 * Configuration loaded
+18899:M 22 Jun 2026 08:06:20.098 * monotonic clock: POSIX clock_gettime
+18899:M 22 Jun 2026 08:06:20.099 # Failed to write PID file: Permission denied
+18899:M 22 Jun 2026 08:06:20.099 * Running mode=standalone, port=6379.
+18899:M 22 Jun 2026 08:06:20.099 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+18899:M 22 Jun 2026 08:06:20.100 * Server initialized
+18899:M 22 Jun 2026 08:06:20.100 * Loading RDB produced by version 8.4.0
+18899:M 22 Jun 2026 08:06:20.100 * RDB age 4 seconds
+18899:M 22 Jun 2026 08:06:20.100 * RDB memory usage when created 0.84 Mb
+18899:M 22 Jun 2026 08:06:20.100 * Done loading RDB, keys loaded: 0, keys expired: 0.
+18899:M 22 Jun 2026 08:06:20.100 * DB loaded from disk: 0.000 seconds
+18899:M 22 Jun 2026 08:06:20.100 * Ready to accept connections tcp
+18899:signal-handler (1782101762) Received SIGTERM scheduling shutdown...
+18899:M 22 Jun 2026 09:46:02.521 * User requested shutdown...
+18899:M 22 Jun 2026 09:46:02.523 * Saving the final RDB snapshot before exiting.
+18899:M 22 Jun 2026 09:46:02.524 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+18899:M 22 Jun 2026 09:46:02.533 * DB saved on disk
+18899:M 22 Jun 2026 09:46:02.534 * Removing the pid file.
+18899:M 22 Jun 2026 09:46:02.535 # Redis is now ready to exit, bye bye...
+5189:C 22 Jun 2026 10:26:50.027 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+5189:C 22 Jun 2026 10:26:50.028 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=5189, just started
+5189:C 22 Jun 2026 10:26:50.028 * Configuration loaded
+5189:M 22 Jun 2026 10:26:50.029 * monotonic clock: POSIX clock_gettime
+5189:M 22 Jun 2026 10:26:50.029 # Failed to write PID file: Permission denied
+5189:M 22 Jun 2026 10:26:50.030 * Running mode=standalone, port=6379.
+5189:M 22 Jun 2026 10:26:50.030 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+5189:M 22 Jun 2026 10:26:50.031 * Server initialized
+5189:M 22 Jun 2026 10:26:50.031 * Loading RDB produced by version 8.4.0
+5189:M 22 Jun 2026 10:26:50.031 * RDB age 2448 seconds
+5189:M 22 Jun 2026 10:26:50.031 * RDB memory usage when created 0.82 Mb
+5189:M 22 Jun 2026 10:26:50.031 * Done loading RDB, keys loaded: 0, keys expired: 0.
+5189:M 22 Jun 2026 10:26:50.031 * DB loaded from disk: 0.001 seconds
+5189:M 22 Jun 2026 10:26:50.031 * Ready to accept connections tcp
+5189:signal-handler (1782104430) Received SIGTERM scheduling shutdown...
+5189:M 22 Jun 2026 10:30:30.633 * User requested shutdown...
+5189:M 22 Jun 2026 10:30:30.634 * Saving the final RDB snapshot before exiting.
+5189:M 22 Jun 2026 10:30:30.636 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+5189:M 22 Jun 2026 10:30:30.645 * DB saved on disk
+5189:M 22 Jun 2026 10:30:30.646 * Removing the pid file.
+5189:M 22 Jun 2026 10:30:30.647 # Redis is now ready to exit, bye bye...
+7221:C 22 Jun 2026 14:38:45.101 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+7221:C 22 Jun 2026 14:38:45.102 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=7221, just started
+7221:C 22 Jun 2026 14:38:45.102 * Configuration loaded
+7221:M 22 Jun 2026 14:38:45.103 * monotonic clock: POSIX clock_gettime
+7221:M 22 Jun 2026 14:38:45.104 # Failed to write PID file: Permission denied
+7221:M 22 Jun 2026 14:38:45.104 * Running mode=standalone, port=6379.
+7221:M 22 Jun 2026 14:38:45.104 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+7221:M 22 Jun 2026 14:38:45.105 * Server initialized
+7221:M 22 Jun 2026 14:38:45.105 * Ready to accept connections tcp
+7221:M 22 Jun 2026 19:47:32.051 * 1 changes in 3600 seconds. Saving...
+7221:M 22 Jun 2026 19:47:32.053 * Background saving started by pid 26785
+26785:C 22 Jun 2026 19:47:32.054 * BGSAVE done, 2 keys saved, 0 keys skipped, 868 bytes written.
+26785:C 22 Jun 2026 19:47:32.063 * DB saved on disk
+26785:C 22 Jun 2026 19:47:32.063 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+7221:M 22 Jun 2026 19:47:32.155 * Background saving terminated with success
+7221:signal-handler (1782144679) Received SIGTERM scheduling shutdown...
+7221:M 22 Jun 2026 21:41:19.666 * User requested shutdown...
+7221:M 22 Jun 2026 21:41:19.667 * Saving the final RDB snapshot before exiting.
+7221:M 22 Jun 2026 21:41:19.669 * BGSAVE done, 2 keys saved, 0 keys skipped, 868 bytes written.
+7221:M 22 Jun 2026 21:41:19.676 * DB saved on disk
+7221:M 22 Jun 2026 21:41:19.677 * Removing the pid file.
+7221:M 22 Jun 2026 21:41:19.677 # Redis is now ready to exit, bye bye...
+4986:C 22 Jun 2026 22:22:13.842 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4986:C 22 Jun 2026 22:22:13.842 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4986, just started
+4986:C 22 Jun 2026 22:22:13.843 * Configuration loaded
+4986:M 22 Jun 2026 22:22:13.843 * monotonic clock: POSIX clock_gettime
+4986:M 22 Jun 2026 22:22:13.844 # Failed to write PID file: Permission denied
+4986:M 22 Jun 2026 22:22:13.844 * Running mode=standalone, port=6379.
+4986:M 22 Jun 2026 22:22:13.844 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4986:M 22 Jun 2026 22:22:13.845 * Server initialized
+4986:M 22 Jun 2026 22:22:13.845 * Loading RDB produced by version 8.4.0
+4986:M 22 Jun 2026 22:22:13.846 * RDB age 42703 seconds
+4986:M 22 Jun 2026 22:22:13.846 * RDB memory usage when created 0.82 Mb
+4986:M 22 Jun 2026 22:22:13.846 * Done loading RDB, keys loaded: 0, keys expired: 0.
+4986:M 22 Jun 2026 22:22:13.846 * DB loaded from disk: 0.001 seconds
+4986:M 22 Jun 2026 22:22:13.846 * Ready to accept connections tcp
+4986:signal-handler (1782147757) Received SIGTERM scheduling shutdown...
+4986:M 22 Jun 2026 22:32:37.221 * User requested shutdown...
+4986:M 22 Jun 2026 22:32:37.223 * Saving the final RDB snapshot before exiting.
+4986:M 22 Jun 2026 22:32:37.225 * BGSAVE done, 0 keys saved, 0 keys skipped, 88 bytes written.
+4986:M 22 Jun 2026 22:32:37.234 * DB saved on disk
+4986:M 22 Jun 2026 22:32:37.235 * Removing the pid file.
+4986:M 22 Jun 2026 22:32:37.236 # Redis is now ready to exit, bye bye...
+4670:C 23 Jun 2026 07:54:59.597 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4670:C 23 Jun 2026 07:54:59.598 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4670, just started
+4670:C 23 Jun 2026 07:54:59.598 * Configuration loaded
+4670:M 23 Jun 2026 07:54:59.598 * monotonic clock: POSIX clock_gettime
+4670:M 23 Jun 2026 07:54:59.599 # Failed to write PID file: Permission denied
+4670:M 23 Jun 2026 07:54:59.599 * Running mode=standalone, port=6379.
+4670:M 23 Jun 2026 07:54:59.599 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4670:M 23 Jun 2026 07:54:59.600 * Server initialized
+4670:M 23 Jun 2026 07:54:59.601 * Loading RDB produced by version 8.4.0
+4670:M 23 Jun 2026 07:54:59.601 * RDB age 33742 seconds
+4670:M 23 Jun 2026 07:54:59.601 * RDB memory usage when created 0.82 Mb
+4670:M 23 Jun 2026 07:54:59.601 * Done loading RDB, keys loaded: 0, keys expired: 0.
+4670:M 23 Jun 2026 07:54:59.601 * DB loaded from disk: 0.001 seconds
+4670:M 23 Jun 2026 07:54:59.601 * Ready to accept connections tcp
+4670:M 23 Jun 2026 09:23:15.378 * 1 changes in 3600 seconds. Saving...
+4670:M 23 Jun 2026 09:23:15.380 * Background saving started by pid 9130
+9130:C 23 Jun 2026 09:23:15.381 * BGSAVE done, 2 keys saved, 0 keys skipped, 918 bytes written.
+9130:C 23 Jun 2026 09:23:15.389 * DB saved on disk
+9130:C 23 Jun 2026 09:23:15.389 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+4670:M 23 Jun 2026 09:23:15.483 * Background saving terminated with success
+4670:M 23 Jun 2026 10:23:16.003 * 1 changes in 3600 seconds. Saving...
+4670:M 23 Jun 2026 10:23:16.005 * Background saving started by pid 11265
+11265:C 23 Jun 2026 10:23:16.010 * BGSAVE done, 2 keys saved, 0 keys skipped, 1433 bytes written.
+11265:C 23 Jun 2026 10:23:16.016 * DB saved on disk
+11265:C 23 Jun 2026 10:23:16.016 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+4670:M 23 Jun 2026 10:23:16.110 * Background saving terminated with success
+4670:signal-handler (1782198665) Received SIGTERM scheduling shutdown...
+4670:M 23 Jun 2026 12:41:05.790 * User requested shutdown...
+4670:M 23 Jun 2026 12:41:05.792 * Saving the final RDB snapshot before exiting.
+4670:M 23 Jun 2026 12:41:05.796 * BGSAVE done, 2 keys saved, 0 keys skipped, 1433 bytes written.
+4670:M 23 Jun 2026 12:41:05.804 * DB saved on disk
+4670:M 23 Jun 2026 12:41:05.805 * Removing the pid file.
+4670:M 23 Jun 2026 12:41:05.806 # Redis is now ready to exit, bye bye...
+4807:C 26 Jun 2026 22:41:06.252 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4807:C 26 Jun 2026 22:41:06.253 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4807, just started
+4807:C 26 Jun 2026 22:41:06.253 * Configuration loaded
+4807:M 26 Jun 2026 22:41:06.254 * monotonic clock: POSIX clock_gettime
+4807:M 26 Jun 2026 22:41:06.256 # Failed to write PID file: Permission denied
+4807:M 26 Jun 2026 22:41:06.256 * Running mode=standalone, port=6379.
+4807:M 26 Jun 2026 22:41:06.256 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4807:M 26 Jun 2026 22:41:06.257 * Server initialized
+4807:M 26 Jun 2026 22:41:06.257 * Loading RDB produced by version 8.4.0
+4807:M 26 Jun 2026 22:41:06.257 * RDB age 295201 seconds
+4807:M 26 Jun 2026 22:41:06.257 * RDB memory usage when created 1.02 Mb
+4807:M 26 Jun 2026 22:41:06.258 * Done loading RDB, keys loaded: 2, keys expired: 0.
+4807:M 26 Jun 2026 22:41:06.258 * DB loaded from disk: 0.001 seconds
+4807:M 26 Jun 2026 22:41:06.258 * Ready to accept connections tcp
+4807:signal-handler (1782495181) Received SIGTERM scheduling shutdown...
+4807:M 26 Jun 2026 23:03:01.308 * User requested shutdown...
+4807:M 26 Jun 2026 23:03:01.309 * Saving the final RDB snapshot before exiting.
+4807:M 26 Jun 2026 23:03:01.311 * BGSAVE done, 2 keys saved, 0 keys skipped, 1433 bytes written.
+4807:M 26 Jun 2026 23:03:01.320 * DB saved on disk
+4807:M 26 Jun 2026 23:03:01.321 * Removing the pid file.
+4807:M 26 Jun 2026 23:03:01.322 # Redis is now ready to exit, bye bye...
+4603:C 27 Jun 2026 14:01:42.371 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4603:C 27 Jun 2026 14:01:42.372 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=4603, just started
+4603:C 27 Jun 2026 14:01:42.372 * Configuration loaded
+4603:M 27 Jun 2026 14:01:42.373 * monotonic clock: POSIX clock_gettime
+4603:M 27 Jun 2026 14:01:42.374 # Failed to write PID file: Permission denied
+4603:M 27 Jun 2026 14:01:42.374 * Running mode=standalone, port=6379.
+4603:M 27 Jun 2026 14:01:42.374 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+4603:M 27 Jun 2026 14:01:42.375 * Server initialized
+4603:M 27 Jun 2026 14:01:42.375 * Loading RDB produced by version 8.4.0
+4603:M 27 Jun 2026 14:01:42.375 * RDB age 53921 seconds
+4603:M 27 Jun 2026 14:01:42.376 * RDB memory usage when created 0.83 Mb
+4603:M 27 Jun 2026 14:01:42.376 * Done loading RDB, keys loaded: 2, keys expired: 0.
+4603:M 27 Jun 2026 14:01:42.376 * DB loaded from disk: 0.001 seconds
+4603:M 27 Jun 2026 14:01:42.376 * Ready to accept connections tcp
+4603:M 27 Jun 2026 18:43:30.443 * 1 changes in 3600 seconds. Saving...
+4603:M 27 Jun 2026 18:43:30.445 * Background saving started by pid 22931
+22931:C 27 Jun 2026 18:43:30.445 * BGSAVE done, 2 keys saved, 0 keys skipped, 1717 bytes written.
+22931:C 27 Jun 2026 18:43:30.451 * DB saved on disk
+22931:C 27 Jun 2026 18:43:30.451 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+4603:M 27 Jun 2026 18:43:30.546 * Background saving terminated with success
+4603:signal-handler (1782569259) Received SIGTERM scheduling shutdown...
+4603:M 27 Jun 2026 19:37:39.084 * User requested shutdown...
+4603:M 27 Jun 2026 19:37:39.089 * Saving the final RDB snapshot before exiting.
+4603:M 27 Jun 2026 19:37:39.091 * BGSAVE done, 2 keys saved, 0 keys skipped, 2934 bytes written.
+4603:M 27 Jun 2026 19:37:39.100 * DB saved on disk
+4603:M 27 Jun 2026 19:37:39.102 * Removing the pid file.
+4603:M 27 Jun 2026 19:37:39.103 # Redis is now ready to exit, bye bye...
+3177:C 28 Jun 2026 09:24:16.313 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+3177:C 28 Jun 2026 09:24:16.314 * Redis version=8.4.0, bits=64, commit=00000000, modified=1, pid=3177, just started
+3177:C 28 Jun 2026 09:24:16.314 * Configuration loaded
+3177:M 28 Jun 2026 09:24:16.314 * Increased maximum number of open files to 10032 (it was originally set to 256).
+3177:M 28 Jun 2026 09:24:16.315 * monotonic clock: POSIX clock_gettime
+3177:M 28 Jun 2026 09:24:16.315 # Failed to write PID file: Permission denied
+3177:M 28 Jun 2026 09:24:16.316 * Running mode=standalone, port=6379.
+3177:M 28 Jun 2026 09:24:16.316 # WARNING: The TCP backlog setting of 511 cannot be enforced because kern.ipc.somaxconn is set to the lower value of 128.
+3177:M 28 Jun 2026 09:24:16.316 * Server initialized
+3177:M 28 Jun 2026 09:24:16.317 * Loading RDB produced by version 8.4.0
+3177:M 28 Jun 2026 09:24:16.317 * RDB age 49597 seconds
+3177:M 28 Jun 2026 09:24:16.317 * RDB memory usage when created 1.03 Mb
+3177:M 28 Jun 2026 09:24:16.318 * Done loading RDB, keys loaded: 2, keys expired: 0.
+3177:M 28 Jun 2026 09:24:16.318 * DB loaded from disk: 0.002 seconds
+3177:M 28 Jun 2026 09:24:16.318 * Ready to accept connections tcp

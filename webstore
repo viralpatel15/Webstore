@@ -1,0 +1,252 @@
+#!/bin/bash
+# ─────────────────────────────────────────────────────────────
+# webstore — LuxBath dev CLI (no Docker required)
+# Usage:
+#   webstore start    → start all services
+#   webstore stop     → stop all services
+#   webstore status   → show what's running
+#   webstore logs     → show logs
+#   webstore restart  → restart everything
+#   webstore open     → open browser
+# ─────────────────────────────────────────────────────────────
+
+ROOT="/Users/viralkansodiya/Website-store"
+PID_FILE="$ROOT/.webstore.pids"
+LOG_DIR="$ROOT/.logs"
+LOG_BACKEND="$LOG_DIR/backend.log"
+LOG_FRONTEND="$LOG_DIR/frontend.log"
+
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
+CYAN='\033[0;36m'; WHITE='\033[1;37m'; RESET='\033[0m'; BOLD='\033[1m'
+
+banner() {
+  echo ""
+  echo -e "${CYAN}${BOLD}  ╔══════════════════════════════════════╗${RESET}"
+  echo -e "${CYAN}${BOLD}  ║  🛁  LuxBath Web Store               ║${RESET}"
+  echo -e "${CYAN}${BOLD}  ╚══════════════════════════════════════╝${RESET}"
+  echo ""
+}
+
+step() { echo -e "${YELLOW}${BOLD}  [$1/4]${RESET} ${WHITE}$2${RESET}"; }
+ok()   { echo -e "        ${GREEN}✔  $1${RESET}"; }
+fail() { echo -e "        ${RED}✘  $1${RESET}"; echo ""; exit 1; }
+info() { echo -e "        ${CYAN}→  $1${RESET}"; }
+
+wait_for_port() {
+  local port=$1 name=$2 tries=0
+  echo -ne "        ${CYAN}Waiting for $name "
+  until nc -z localhost "$port" 2>/dev/null; do
+    echo -n "."
+    sleep 1
+    tries=$((tries+1))
+    [ $tries -ge 40 ] && echo -e " ${RED}TIMEOUT${RESET}" && return 1
+  done
+  echo -e " ${GREEN}✔${RESET}"
+}
+
+# ══════════════════════════════════════════════════════════════
+cmd_start() {
+  banner
+  mkdir -p "$LOG_DIR"
+  mkdir -p "$ROOT/uploads"
+
+  # ── Step 1: MySQL ──────────────────────────────────────────
+  step 1 "MySQL (MariaDB)"
+  if mysql.server status 2>&1 | grep -qiE "running|SUCCESS"; then
+    ok "MySQL already running"
+  else
+    info "Starting MySQL..."
+    mysql.server start 2>&1 | grep -qiE "started|SUCCESS" && ok "MySQL started" || {
+      # still check port — some versions print differently
+      nc -z localhost 3306 2>/dev/null && ok "MySQL started" || fail "MySQL failed to start"
+    }
+  fi
+
+  # Ensure DB + user exist (idempotent)
+  mysql -u "$(whoami)" -e "
+    CREATE DATABASE IF NOT EXISTS jacuzzi_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE USER IF NOT EXISTS 'jacuzzi_user'@'localhost' IDENTIFIED BY 'jacuzzi_pass';
+    GRANT ALL PRIVILEGES ON jacuzzi_db.* TO 'jacuzzi_user'@'localhost';
+    FLUSH PRIVILEGES;
+  " &>/dev/null && ok "Database 'jacuzzi_db' ready" || info "DB already configured"
+
+  # ── Step 2: Redis ──────────────────────────────────────────
+  step 2 "Redis"
+  if redis-cli ping &>/dev/null; then
+    ok "Redis already running"
+  else
+    info "Starting Redis..."
+    redis-server --daemonize yes --logfile "$LOG_DIR/redis.log" &>/dev/null
+    sleep 1
+    redis-cli ping &>/dev/null && ok "Redis started" || fail "Redis failed to start"
+  fi
+
+  # ── Step 3: FastAPI backend ────────────────────────────────
+  step 3 "FastAPI Backend  →  http://localhost:8000"
+
+  # Kill anything on port 8000
+  lsof -ti:8000 | xargs kill -9 2>/dev/null || true
+  sleep 1
+
+  cd "$ROOT/backend"
+  [ ! -d "venv" ] && info "Creating Python venv (using Python 3.11)..." && python3.11 -m venv venv
+  source venv/bin/activate
+
+  # Install deps if needed
+  python -c "import fastapi" 2>/dev/null || {
+    info "Installing Python packages (first time, ~2 min)..."
+    pip install --upgrade pip -q
+    pip install -r requirements.txt -q
+  }
+
+  cp "$ROOT/.env.local" "$ROOT/backend/.env" 2>/dev/null || true
+
+  uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload \
+    > "$LOG_BACKEND" 2>&1 &
+  echo $! >> "$PID_FILE.tmp"
+
+  wait_for_port 8000 "Backend" || fail "Backend failed. Check: webstore logs backend"
+  ok "API Docs  →  http://localhost:8000/api/v1/docs"
+
+  # ── Step 4: Next.js frontend ───────────────────────────────
+  step 4 "Next.js Frontend  →  http://localhost:3000"
+
+  # Kill anything on port 3000
+  lsof -ti:3000 | xargs kill -9 2>/dev/null || true
+  sleep 1
+
+  cd "$ROOT/frontend"
+  [ ! -d "node_modules" ] && info "Installing npm packages (first time)..." && npm install -q
+
+  cp "$ROOT/.env.local" "$ROOT/frontend/.env.local" 2>/dev/null || true
+
+  npm run dev > "$LOG_FRONTEND" 2>&1 &
+  echo $! >> "$PID_FILE.tmp"
+
+  wait_for_port 3000 "Frontend" || fail "Frontend failed. Check: webstore logs frontend"
+
+  mv "$PID_FILE.tmp" "$PID_FILE" 2>/dev/null || true
+
+  # ── Done ──────────────────────────────────────────────────
+  echo ""
+  echo -e "${GREEN}${BOLD}  ══════════════════════════════════════════════${RESET}"
+  echo -e "${GREEN}${BOLD}  ✅  LuxBath is live!${RESET}"
+  echo ""
+  echo -e "  ${WHITE}🌐  Website   ${RESET}→  ${CYAN}http://localhost:3000${RESET}"
+  echo -e "  ${WHITE}⚡  API       ${RESET}→  ${CYAN}http://localhost:8000${RESET}"
+  echo -e "  ${WHITE}📖  API Docs  ${RESET}→  ${CYAN}http://localhost:8000/api/v1/docs${RESET}"
+  echo ""
+  echo -e "  ${WHITE}👤  Admin login:  ${YELLOW}admin@jacuzzi.com${RESET}  /  ${YELLOW}Admin@1234${RESET}"
+  echo ""
+  echo -e "  ${CYAN}webstore logs${RESET}     — view logs"
+  echo -e "  ${CYAN}webstore stop${RESET}     — stop everything"
+  echo -e "  ${CYAN}webstore open${RESET}     — open in browser"
+  echo -e "${GREEN}${BOLD}  ══════════════════════════════════════════════${RESET}"
+  echo ""
+}
+
+# ══════════════════════════════════════════════════════════════
+cmd_stop() {
+  banner
+  echo -e "${YELLOW}${BOLD}  Stopping LuxBath...${RESET}"
+  echo ""
+
+  # Kill backend + frontend by saved PIDs
+  if [ -f "$PID_FILE" ]; then
+    while read -r pid; do
+      kill "$pid" 2>/dev/null || true
+    done < "$PID_FILE"
+    rm -f "$PID_FILE"
+  fi
+
+  # Fallback: kill by port
+  lsof -ti:8000 | xargs kill -9 2>/dev/null && ok "Backend stopped"   || ok "Backend was not running"
+  lsof -ti:3000 | xargs kill -9 2>/dev/null && ok "Frontend stopped"  || ok "Frontend was not running"
+
+  # Stop Redis (leave MySQL running — it's a system service)
+  redis-cli shutdown 2>/dev/null && ok "Redis stopped" || ok "Redis was not running"
+
+  echo ""
+  echo -e "  ${CYAN}MySQL is left running (system service).${RESET}"
+  echo -e "  To stop MySQL:  ${YELLOW}mysql.server stop${RESET}"
+  echo ""
+  echo -e "${GREEN}  Done. Goodbye! 👋${RESET}"
+  echo ""
+}
+
+# ══════════════════════════════════════════════════════════════
+cmd_status() {
+  banner
+  echo -e "  ${BOLD}Service Status${RESET}"
+  echo ""
+
+  check_port() {
+    local port=$1 name=$2
+    if nc -z localhost "$port" 2>/dev/null; then
+      echo -e "  ${GREEN}✔${RESET}  $name  ${CYAN}(port $port)${RESET}"
+    else
+      echo -e "  ${RED}✘${RESET}  $name  ${RED}(port $port — not running)${RESET}"
+    fi
+  }
+
+  check_port 3000 "Next.js Frontend"
+  check_port 8000 "FastAPI Backend "
+  check_port 3306 "MySQL Database  "
+  check_port 6379 "Redis Cache     "
+  echo ""
+}
+
+# ══════════════════════════════════════════════════════════════
+cmd_logs() {
+  case "${2}" in
+    backend)  echo -e "${CYAN}── Backend live log ──${RESET}"; tail -f "$LOG_BACKEND" ;;
+    frontend) echo -e "${CYAN}── Frontend live log ──${RESET}"; tail -f "$LOG_FRONTEND" ;;
+    *)
+      echo ""
+      echo -e "${CYAN}${BOLD}── Backend (last 30 lines) ───────────────${RESET}"
+      tail -30 "$LOG_BACKEND"  2>/dev/null || echo "  No backend log yet — run: webstore start"
+      echo ""
+      echo -e "${CYAN}${BOLD}── Frontend (last 30 lines) ──────────────${RESET}"
+      tail -30 "$LOG_FRONTEND" 2>/dev/null || echo "  No frontend log yet — run: webstore start"
+      echo ""
+      echo -e "  ${YELLOW}Live logs:  webstore logs backend${RESET}"
+      echo -e "  ${YELLOW}            webstore logs frontend${RESET}"
+      echo ""
+    ;;
+  esac
+}
+
+# ══════════════════════════════════════════════════════════════
+cmd_restart() { cmd_stop; sleep 1; cmd_start; }
+
+cmd_open() {
+  open "http://localhost:3000" 2>/dev/null || xdg-open "http://localhost:3000"
+}
+
+cmd_help() {
+  banner
+  echo -e "  ${BOLD}Usage:${RESET}  webstore <command>"
+  echo ""
+  echo -e "  ${CYAN}start${RESET}             Start everything (MySQL → Redis → Backend → Frontend)"
+  echo -e "  ${CYAN}stop${RESET}              Stop backend, frontend and Redis"
+  echo -e "  ${CYAN}restart${RESET}           Restart everything"
+  echo -e "  ${CYAN}status${RESET}            Show what is running"
+  echo -e "  ${CYAN}logs${RESET}              Show recent logs from all services"
+  echo -e "  ${CYAN}logs backend${RESET}      Live-stream backend logs"
+  echo -e "  ${CYAN}logs frontend${RESET}     Live-stream frontend logs"
+  echo -e "  ${CYAN}open${RESET}              Open http://localhost:3000 in browser"
+  echo ""
+  echo -e "  ${WHITE}No Docker required. Uses native MySQL + Redis on your Mac.${RESET}"
+  echo ""
+}
+
+# ── Router ────────────────────────────────────────────────────
+case "${1:-help}" in
+  start)   cmd_start   ;;
+  stop)    cmd_stop    ;;
+  restart) cmd_restart ;;
+  status)  cmd_status  ;;
+  logs)    cmd_logs "$@" ;;
+  open)    cmd_open   ;;
+  help|*)  cmd_help   ;;
+esac

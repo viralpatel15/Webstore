@@ -1,0 +1,114 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: jacuzzi_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - jacuzzi_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: jacuzzi_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - jacuzzi_net
+
+  minio:
+    image: minio/minio
+    container_name: jacuzzi_minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - jacuzzi_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jacuzzi_backend
+    restart: always
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+      - minio
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    networks:
+      - jacuzzi_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: jacuzzi_frontend
+    restart: always
+    env_file: .env
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    networks:
+      - jacuzzi_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: jacuzzi_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - jacuzzi_net
+
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jacuzzi_celery
+    restart: always
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - jacuzzi_net
+
+volumes:
+  mysql_data:
+  minio_data:
+
+networks:
+  jacuzzi_net:
+    driver: bridge

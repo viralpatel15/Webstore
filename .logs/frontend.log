@@ -1,0 +1,18 @@
+
+> jacuzzi-store-frontend@1.0.0 dev
+> next dev
+
+  ▲ Next.js 14.2.3
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1579ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1227ms (1544 modules)
+(node:3220) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET / 200 in 1458ms
+ ○ Compiling /products/[slug] ...
+ ✓ Compiled /products/[slug] in 631ms (1558 modules)
+ ✓ Compiled /products in 247ms (1568 modules)
