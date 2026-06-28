@@ -11,10 +11,14 @@ from app.models.product import Product, Category, Brand, ProductImage, ProductVa
 from app.schemas.product import (
     ProductCreate, ProductUpdate, ProductOut, ProductListOut,
     CategoryCreate, CategoryOut, BrandCreate, BrandOut,
+    CategoryUpdate, BrandUpdate,
 )
 from app.schemas.common import PaginatedResponse
 from app.utils.storage import upload_file
-from app.utils.slug import generate_unique_slug
+from app.utils.slug import generate_unique_slug as _gen_slug
+
+def _make_slug(name: str) -> str:
+    return _gen_slug(name)
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -33,11 +37,47 @@ async def create_category(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    cat = Category(**payload.model_dump())
+    slug = _make_slug(payload.name)
+    cat = Category(**{**payload.model_dump(exclude={"slug"}), "slug": slug})
     db.add(cat)
     await db.flush()
     await db.refresh(cat)
     return cat
+
+
+@router.patch("/categories/{category_id}", response_model=CategoryOut)
+async def update_category(
+    category_id: int,
+    payload: CategoryUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    result = await db.execute(select(Category).where(Category.id == category_id))
+    cat = result.scalar_one_or_none()
+    if not cat:
+        raise HTTPException(status_code=404, detail="Category not found")
+    data = payload.model_dump(exclude_unset=True)
+    if "name" in data and data["name"] != cat.name:
+        data["slug"] = _make_slug(data["name"])
+    for k, v in data.items():
+        setattr(cat, k, v)
+    await db.flush()
+    await db.refresh(cat)
+    return cat
+
+
+@router.delete("/categories/{category_id}", status_code=204)
+async def delete_category(
+    category_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    result = await db.execute(select(Category).where(Category.id == category_id))
+    cat = result.scalar_one_or_none()
+    if not cat:
+        raise HTTPException(status_code=404, detail="Category not found")
+    cat.is_active = False
+    await db.flush()
 
 
 # ── Brands ────────────────────────────────────────────────────────────────────
@@ -54,11 +94,47 @@ async def create_brand(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    brand = Brand(**payload.model_dump())
+    slug = _make_slug(payload.name)
+    brand = Brand(**{**payload.model_dump(exclude={"slug"}), "slug": slug})
     db.add(brand)
     await db.flush()
     await db.refresh(brand)
     return brand
+
+
+@router.patch("/brands/{brand_id}", response_model=BrandOut)
+async def update_brand(
+    brand_id: int,
+    payload: BrandUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    result = await db.execute(select(Brand).where(Brand.id == brand_id))
+    brand = result.scalar_one_or_none()
+    if not brand:
+        raise HTTPException(status_code=404, detail="Brand not found")
+    data = payload.model_dump(exclude_unset=True)
+    if "name" in data and data["name"] != brand.name:
+        data["slug"] = _make_slug(data["name"])
+    for k, v in data.items():
+        setattr(brand, k, v)
+    await db.flush()
+    await db.refresh(brand)
+    return brand
+
+
+@router.delete("/brands/{brand_id}", status_code=204)
+async def delete_brand(
+    brand_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    result = await db.execute(select(Brand).where(Brand.id == brand_id))
+    brand = result.scalar_one_or_none()
+    if not brand:
+        raise HTTPException(status_code=404, detail="Brand not found")
+    brand.is_active = False
+    await db.flush()
 
 
 # ── Products ──────────────────────────────────────────────────────────────────

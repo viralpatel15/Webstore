@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Package, Users, MessageSquare, Wrench, ShoppingBag, LayoutDashboard,
-  Settings, LogOut, Menu, X, FileText, BarChart2, Receipt, Shield, Activity, BellOff, FileSpreadsheet,
+  Settings, LogOut, Menu, X, FileText, BarChart2, Receipt, Shield, Activity, BellOff, FileSpreadsheet, Layers,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { BrandLogo } from "@/components/shared/BrandLogo";
@@ -14,6 +14,7 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 const SIDEBAR_LINKS = [
   { label: "Dashboard",     href: "/admin",                       module: "Dashboard",   icon: LayoutDashboard },
   { label: "Products",      href: "/admin/products",              module: "Products",    icon: ShoppingBag },
+  { label: "Cat & Brands",  href: "/admin/categories",            module: "Products",    icon: Layers },
   { label: "Orders",        href: "/admin/orders",                module: "Orders",      icon: Package },
   { label: "Quotations",    href: "/admin/quotations",            module: "Quotations",  icon: FileText },
   { label: "Qtn Dashboard", href: "/admin/quotations/dashboard",  module: "Quotations",  icon: BarChart2 },

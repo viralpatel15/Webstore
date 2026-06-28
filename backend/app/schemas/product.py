@@ -6,7 +6,7 @@ from app.models.product import StockStatus
 
 class CategoryBase(BaseModel):
     name: str
-    slug: str
+    slug: Optional[str] = None
     description: Optional[str] = None
     image_url: Optional[str] = None
     parent_id: Optional[int] = None
@@ -20,6 +20,12 @@ class CategoryCreate(CategoryBase):
     pass
 
 
+class CategoryUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
 class CategoryOut(CategoryBase):
     id: int
     created_at: datetime
@@ -28,7 +34,7 @@ class CategoryOut(CategoryBase):
 
 class BrandBase(BaseModel):
     name: str
-    slug: str
+    slug: Optional[str] = None
     logo_url: Optional[str] = None
     description: Optional[str] = None
     is_active: bool = True
@@ -36,6 +42,12 @@ class BrandBase(BaseModel):
 
 class BrandCreate(BrandBase):
     pass
+
+
+class BrandUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    is_active: Optional[bool] = None
 
 
 class BrandOut(BrandBase):
