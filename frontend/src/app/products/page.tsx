@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -21,6 +22,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function ProductsPage() {
+  const searchParams = useSearchParams();
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [brandId, setBrandId] = useState<number | null>(null);
@@ -33,6 +35,14 @@ export default function ProductsPage() {
 
   const { data: categories } = useQuery({ queryKey: ["categories"], queryFn: () => api.get("/products/categories").then((r) => r.data) });
   const { data: brands } = useQuery({ queryKey: ["brands"], queryFn: () => api.get("/products/brands").then((r) => r.data) });
+
+  // Resolve ?category=<slug> from the URL into a categoryId once categories load
+  useEffect(() => {
+    const slug = searchParams.get("category");
+    if (!slug || !categories) return;
+    const match = categories.find((c: { id: number; slug: string }) => c.slug === slug);
+    if (match) setCategoryId(match.id);
+  }, [searchParams, categories]);
 
   const { data, isFetching } = useQuery({
     queryKey: ["products", { search, categoryId, brandId, sort, page }],
