@@ -7,6 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 import logging
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -60,11 +61,15 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 
+_docs_url = f"{settings.API_V1_STR}/docs" if settings.ENVIRONMENT == "development" else None
+_openapi_url = f"{settings.API_V1_STR}/openapi.json" if settings.ENVIRONMENT == "development" else None
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    docs_url=f"{settings.API_V1_STR}/docs",
+    openapi_url=_openapi_url,
+    docs_url=_docs_url,
+    redoc_url=None,
     lifespan=lifespan,
 )
 app.state.limiter = limiter
@@ -107,10 +112,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Requested-With"],
 )
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+if settings.ENVIRONMENT == "production":
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

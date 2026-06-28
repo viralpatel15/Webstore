@@ -7,7 +7,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Jacuzzi Store API"
+    PROJECT_NAME: str = "Store API"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     ENVIRONMENT: str = "development"
@@ -39,9 +39,9 @@ class Settings(BaseSettings):
 
     # MinIO / S3 (only used when STORAGE_BACKEND=minio)
     MINIO_ENDPOINT: str = "localhost:9000"
-    MINIO_USER: str = "minioadmin"
-    MINIO_PASSWORD: str = "minioadmin123"
-    MINIO_BUCKET: str = "jacuzzi-media"
+    MINIO_USER: str = ""
+    MINIO_PASSWORD: str = ""
+    MINIO_BUCKET: str = "app-media"
     USE_SSL: bool = False
 
     # Email
@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    EMAIL_FROM: str = "noreply@jacuzzi.com"
+    EMAIL_FROM: str = "noreply@example.com"
 
     # Twilio
     TWILIO_ACCOUNT_SID: str = ""

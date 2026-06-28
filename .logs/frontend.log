@@ -16,3 +16,10 @@
  ○ Compiling /products/[slug] ...
  ✓ Compiled /products/[slug] in 631ms (1558 modules)
  ✓ Compiled /products in 247ms (1568 modules)
+ ⚠ Found a change in next.config.mjs. Restarting the server to apply the changes...
+  ▲ Next.js 14.2.3
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2s

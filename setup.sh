@@ -164,6 +164,25 @@ EOF
   info ".env → backend/.env and frontend/.env.local written"
 }
 
+# ── SSL certificate ─────────────────────────────────────────────────────────
+setup_ssl() {
+  step "SSL certificate"
+  if [[ -f nginx/ssl/cert.pem && -f nginx/ssl/key.pem ]]; then
+    info "SSL cert already exists — skipping"
+    return
+  fi
+  if command -v openssl &>/dev/null; then
+    bash nginx/generate-ssl.sh "$DOMAIN"
+    warn "Self-signed cert generated. Replace nginx/ssl/cert.pem and key.pem with a real cert before going live."
+  else
+    die "openssl not found. Install it or manually place cert.pem and key.pem in nginx/ssl/ then re-run."
+  fi
+
+  # Patch nginx.conf server_name to match chosen domain
+  sed -i.bak "s/yourdomain.com www.yourdomain.com/${DOMAIN} www.${DOMAIN}/" nginx/nginx.conf && rm nginx/nginx.conf.bak
+  info "nginx.conf server_name set to ${DOMAIN}"
+}
+
 # ── Start infrastructure ────────────────────────────────────────────────────
 start_infra() {
   step "Starting Docker services (db, redis, minio)"
@@ -271,6 +290,7 @@ check_deps
 collect_inputs
 gen_secrets
 write_env
+setup_ssl
 start_infra
 run_migrations
 seed_admin
