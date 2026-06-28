@@ -326,7 +326,7 @@ async def quick_create_product(
     data = payload.model_dump()
     data.pop("variants", None)
     if not data.get("slug"):
-        data["slug"] = generate_unique_slug(data["name"])
+        data["slug"] = _make_slug(data["name"])
     product = Product(**data)
     db.add(product)
     await db.flush()
@@ -431,6 +431,7 @@ async def set_primary_image(
         raise HTTPException(status_code=404, detail="Image not found")
     for img in images:
         img.is_primary = img.id == image_id
+    await db.flush()
 
 
 @router.delete("/{product_id}/images/{image_id}", status_code=204)

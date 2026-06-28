@@ -7,7 +7,7 @@ _is_sqlite = settings.DATABASE_URL.startswith("sqlite")
 _engine_kwargs = (
     {"connect_args": {"check_same_thread": False}}
     if _is_sqlite
-    else {"pool_size": 10, "max_overflow": 20, "pool_pre_ping": True}
+    else {"pool_size": 10, "max_overflow": 20}
 )
 
 engine = create_async_engine(

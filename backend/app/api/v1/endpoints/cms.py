@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from pydantic import BaseModel
+from typing import Optional
 
 from app.core.database import get_db
 from app.api.deps import require_admin
@@ -10,6 +12,18 @@ from app.models.cms import Banner, Blog, CMSPage
 router = APIRouter(prefix="/cms", tags=["cms"])
 
 
+class BannerCreate(BaseModel):
+    title: str
+    image_url: str
+    subtitle: Optional[str] = None
+    video_url: Optional[str] = None
+    link_url: Optional[str] = None
+    cta_text: Optional[str] = None
+    position: str = "hero"
+    sort_order: int = 0
+    is_active: bool = True
+
+
 @router.get("/banners")
 async def list_banners(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Banner).where(Banner.is_active == True).order_by(Banner.sort_order))
@@ -17,8 +31,8 @@ async def list_banners(db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/banners", status_code=201)
-async def create_banner(data: dict, db: AsyncSession = Depends(get_db), _: User = Depends(require_admin)):
-    banner = Banner(**data)
+async def create_banner(payload: BannerCreate, db: AsyncSession = Depends(get_db), _: User = Depends(require_admin)):
+    banner = Banner(**payload.model_dump())
     db.add(banner)
     await db.flush()
     await db.refresh(banner)

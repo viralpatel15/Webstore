@@ -210,6 +210,7 @@ async def delete_role(
     if count > 0:
         raise HTTPException(status_code=400, detail=f"Cannot delete role: {count} user(s) assigned")
     await db.delete(role)
+    await db.flush()
 
 
 @router.put("/{role_id}/permissions", response_model=list[PermissionMatrix])

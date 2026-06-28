@@ -298,6 +298,7 @@ async def remove_user_role(
     if not ur:
         raise HTTPException(status_code=404, detail="Role assignment not found")
     await db.delete(ur)
+    await db.flush()
 
 
 @router.get("/users/me/permissions")
