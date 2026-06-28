@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, Phone, Star, Shield, Truck, ChevronRight, Minus, Plus } from "lucide-react";
+import { ShoppingCart, Phone, Star, Shield, Truck, ChevronRight, Minus, Plus, X, FileText, CheckCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import api from "@/lib/api";
@@ -14,12 +14,167 @@ import { formatCurrency } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 import toast from "react-hot-toast";
 
+const EMPTY_FORM = { name: "", email: "", phone: "", address: "", quantity: 1, message: "" };
+
+function QuoteModal({ product, onClose }: { product: { id: number; name: string; price: number; sale_price?: number }; onClose: () => void }) {
+  const [form, setForm] = useState({ ...EMPTY_FORM });
+  const [done, setDone] = useState(false);
+
+  const set = (field: string, val: string | number) => setForm((f) => ({ ...f, [field]: val }));
+
+  const submit = useMutation({
+    mutationFn: () =>
+      api.post("/inquiries", {
+        name: form.name,
+        email: form.email || undefined,
+        phone: form.phone || undefined,
+        source: "website",
+        product_ids: [product.id],
+        message: `Product: ${product.name}\nQuantity: ${form.quantity}\nAddress: ${form.address}${form.message ? `\nNote: ${form.message}` : ""}`,
+      }),
+    onSuccess: () => setDone(true),
+    onError: () => toast.error("Failed to submit. Please try again."),
+  });
+
+  return (
+    <>
+      <motion.div
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        transition={{ type: "spring", duration: 0.35 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
+      >
+        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg pointer-events-auto max-h-[90vh] flex flex-col">
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b shrink-0">
+            <div className="flex items-center gap-2">
+              <FileText size={20} className="text-primary-600" />
+              <h2 className="font-semibold text-gray-900">Request a Quotation</h2>
+            </div>
+            <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100 transition-colors">
+              <X size={20} />
+            </button>
+          </div>
+
+          {done ? (
+            /* Success state */
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle size={32} className="text-green-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Inquiry Submitted!</h3>
+              <p className="text-gray-500 text-sm mb-6">Our team will contact you within 24 hours with a detailed quotation.</p>
+              <button onClick={onClose} className="btn-primary px-8 py-2.5">Done</button>
+            </div>
+          ) : (
+            <>
+              {/* Product summary strip */}
+              <div className="px-6 py-3 bg-primary-50 border-b shrink-0">
+                <p className="text-sm text-primary-800 font-medium truncate">{product.name}</p>
+                <p className="text-xs text-primary-600">{formatCurrency(product.sale_price ?? product.price)} per unit</p>
+              </div>
+
+              {/* Form */}
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="col-span-2">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Full Name <span className="text-red-500">*</span></label>
+                    <input
+                      value={form.name}
+                      onChange={(e) => set("name", e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+                    <input
+                      value={form.phone}
+                      onChange={(e) => set("phone", e.target.value)}
+                      placeholder="+91 98765 43210"
+                      type="tel"
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Email</label>
+                    <input
+                      value={form.email}
+                      onChange={(e) => set("email", e.target.value)}
+                      placeholder="you@email.com"
+                      type="email"
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Delivery Address <span className="text-red-500">*</span></label>
+                    <textarea
+                      value={form.address}
+                      onChange={(e) => set("address", e.target.value)}
+                      placeholder="Full delivery address including city and pincode"
+                      rows={2}
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Quantity</label>
+                    <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden w-fit">
+                      <button
+                        onClick={() => set("quantity", Math.max(1, form.quantity - 1))}
+                        className="px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                      ><Minus size={14} /></button>
+                      <span className="px-4 font-semibold text-sm">{form.quantity}</span>
+                      <button
+                        onClick={() => set("quantity", form.quantity + 1)}
+                        className="px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                      ><Plus size={14} /></button>
+                    </div>
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Additional Note</label>
+                    <textarea
+                      value={form.message}
+                      onChange={(e) => set("message", e.target.value)}
+                      placeholder="Any specific requirements, colour preference, installation queries…"
+                      rows={2}
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t shrink-0">
+                <button
+                  onClick={() => submit.mutate()}
+                  disabled={submit.isPending || !form.name.trim() || !form.address.trim()}
+                  className="btn-primary w-full py-3 flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {submit.isPending ? "Submitting…" : "Submit Inquiry"}
+                </button>
+                <p className="text-xs text-center text-gray-400 mt-2">We'll respond within 24 hours</p>
+              </div>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </>
+  );
+}
+
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<"description" | "specs" | "installation" | "warranty">("description");
+  const [quoteOpen, setQuoteOpen] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
 
   const { data: product, isLoading } = useQuery({
@@ -184,9 +339,12 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              <Link href="/contact" className="btn-outline w-full flex items-center justify-center gap-2 py-3">
-                <Phone size={18} /> Request Quote
-              </Link>
+              <button
+                onClick={() => setQuoteOpen(true)}
+                className="btn-outline w-full flex items-center justify-center gap-2 py-3"
+              >
+                <Phone size={18} /> Request for Quotation
+              </button>
             </div>
           </div>
 
@@ -241,6 +399,15 @@ export default function ProductDetailPage() {
         </div>
       </main>
       <Footer />
+
+      <AnimatePresence>
+        {quoteOpen && (
+          <QuoteModal
+            product={product}
+            onClose={() => setQuoteOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
