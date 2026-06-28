@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { Phone, Mail, MapPin, Facebook, Instagram, Youtube } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { useBrandingStore } from "@/store/branding";
-import { useEffect } from "react";
 
 export function Footer() {
   const { name, loaded, fetch } = useBrandingStore();
-  useEffect(() => { if (!loaded) fetch(); }, [loaded, fetch]);
-  const companyName = name || "My Store";
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    if (!loaded) fetch();
+  }, [loaded, fetch]);
+  // Use a stable value before mount so SSR and client HTML match
+  const companyName = mounted ? (name || "My Store") : "My Store";
 
   return (
     <footer className="bg-gray-900 text-gray-300">

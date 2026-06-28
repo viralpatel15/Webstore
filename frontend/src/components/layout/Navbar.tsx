@@ -22,21 +22,27 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // mounted gates all localStorage-backed store reads so SSR and first
+  // client render produce identical HTML, preventing hydration errors.
+  const [mounted, setMounted] = useState(false);
+
   const { user, logout } = useAuthStore();
   const itemCount = useCartStore((s) => s.itemCount());
   const pathname = usePathname();
 
-  // Only the home page has a dark hero behind a transparent navbar.
-  // Every other page has a light/solid background at the top, so the navbar
-  // must always be solid (dark text) there — otherwise links are invisible.
   const isHome = pathname === "/";
   const solid = scrolled || !isHome;
 
   useEffect(() => {
+    setMounted(true);
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Values used before mount — identical on server and client
+  const clientUser = mounted ? user : null;
+  const clientCount = mounted ? itemCount : 0;
 
   return (
     <header
@@ -86,26 +92,26 @@ export function Navbar() {
             +91 12345 67890
           </a>
 
+          {/* Cart — badge only shown after mount so SSR has no <span> inside <a> */}
           <Link href="/cart" className="relative">
             <ShoppingCart className={solid ? "text-gray-700" : "text-white"} size={22} />
-            {itemCount > 0 && (
+            {clientCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
-                {itemCount}
+                {clientCount}
               </span>
             )}
           </Link>
 
-          {user ? (
+          {/* Auth — only shown after mount so SSR always renders the Login button */}
+          {clientUser ? (
             <div className="relative group">
               <button className={cn("flex items-center gap-1", solid ? "text-gray-700" : "text-white")}>
                 <User size={22} />
               </button>
-              {/* pt-2 keeps an invisible bridge inside the group so the menu
-                  doesn't disappear when the mouse crosses from button to menu */}
               <div className="absolute right-0 top-full pt-2 min-w-[180px] hidden group-hover:block hover:block">
                 <div className="bg-white rounded-xl shadow-xl p-2">
                   <Link href="/dashboard" className="block px-4 py-2 text-sm hover:bg-gray-50 rounded-lg">Dashboard</Link>
-                  {user.role === "admin" && (
+                  {clientUser.role === "admin" && (
                     <Link href="/admin" className="block px-4 py-2 text-sm hover:bg-gray-50 rounded-lg">Admin Panel</Link>
                   )}
                   <button onClick={logout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg">
