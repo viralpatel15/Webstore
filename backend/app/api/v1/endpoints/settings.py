@@ -90,6 +90,9 @@ class CompanySettingsIn(BaseModel):
     invoice_prefix: Optional[str] = None
     default_terms: Optional[dict] = None
     frontend_url: Optional[str] = None
+    facebook_url: Optional[str] = None
+    instagram_url: Optional[str] = None
+    youtube_url: Optional[str] = None
 
 
 class PricingRuleIn(BaseModel):
@@ -127,6 +130,8 @@ def _co_dict(co: CompanySettings) -> dict:
         "quotation_prefix": co.quotation_prefix, "order_prefix": co.order_prefix,
         "inquiry_prefix": co.inquiry_prefix, "invoice_prefix": co.invoice_prefix,
         "default_terms": co.default_terms, "frontend_url": co.frontend_url,
+        "facebook_url": co.facebook_url, "instagram_url": co.instagram_url,
+        "youtube_url": co.youtube_url,
     }
 
 
@@ -134,9 +139,22 @@ def _co_dict(co: CompanySettings) -> dict:
 
 @router.get("/public-brand")
 async def get_public_brand(db: AsyncSession = Depends(get_db)):
-    """Returns only name, tagline, logo_url — publicly readable, no auth required."""
+    """Returns brand + contact + social info — publicly readable, no auth required."""
     co = await _get_or_create_company(db)
-    return {"name": co.name, "tagline": co.tagline, "logo_url": co.logo_url}
+    return {
+        "name": co.name,
+        "tagline": co.tagline,
+        "logo_url": co.logo_url,
+        "phone": co.phone,
+        "email": co.email,
+        "address": co.address,
+        "city": co.city,
+        "state": co.state,
+        "pincode": co.pincode,
+        "facebook_url": co.facebook_url,
+        "instagram_url": co.instagram_url,
+        "youtube_url": co.youtube_url,
+    }
 
 
 # ── Company Settings ──────────────────────────────────────────────────────────

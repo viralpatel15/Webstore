@@ -24,6 +24,9 @@ type CompanySettings = {
   inquiry_prefix?: string; invoice_prefix?: string;
   default_terms?: Record<string, string>;
   frontend_url?: string;
+  facebook_url?: string;
+  instagram_url?: string;
+  youtube_url?: string;
 };
 type PricingRule = { id: number; customer_category: string; discount_percent: number };
 type StaffUser = { id: number; full_name: string; email: string; role: string; is_active: boolean };
@@ -202,6 +205,9 @@ export default function AdminSettingsPage() {
             {field("State", "state")}
             {field("Pincode", "pincode")}
             {field("Frontend URL (for customer portal links)", "frontend_url", "text", true)}
+            {field("Facebook URL", "facebook_url")}
+            {field("Instagram URL", "instagram_url")}
+            {field("YouTube URL", "youtube_url")}
           </div>
           <div className="grid sm:grid-cols-2 gap-4 mt-4">
             <div>

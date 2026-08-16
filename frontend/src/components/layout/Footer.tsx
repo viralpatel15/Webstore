@@ -7,14 +7,22 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { useBrandingStore } from "@/store/branding";
 
 export function Footer() {
-  const { name, loaded, fetch } = useBrandingStore();
+  const {
+    name, tagline, phone, email, address, city, state, pincode,
+    facebook_url, instagram_url, youtube_url, loaded, fetch,
+  } = useBrandingStore();
   const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
     setMounted(true);
     if (!loaded) fetch();
   }, [loaded, fetch]);
-  // Use a stable value before mount so SSR and client HTML match
+
   const companyName = mounted ? (name || "My Store") : "My Store";
+
+  const fullAddress = mounted
+    ? [address, city, state, pincode].filter(Boolean).join(", ")
+    : "";
 
   return (
     <footer className="bg-gray-900 text-gray-300">
@@ -25,13 +33,36 @@ export function Footer() {
             <BrandLogo imageHeight={28} className="text-2xl" textColor="text-white" accentColor="text-amber-400" />
           </h3>
           <p className="text-sm leading-relaxed">
-            Premium Jacuzzi, Bath Tubs & Sanitary Products. Transform your bathroom into a luxury spa experience.
+            {mounted && tagline
+              ? tagline
+              : "Premium Jacuzzi, Bath Tubs & Sanitary Products. Transform your bathroom into a luxury spa experience."}
           </p>
-          <div className="flex gap-4 mt-6">
-            <a href="#" className="hover:text-amber-400 transition-colors"><Facebook size={20} /></a>
-            <a href="#" className="hover:text-amber-400 transition-colors"><Instagram size={20} /></a>
-            <a href="#" className="hover:text-amber-400 transition-colors"><Youtube size={20} /></a>
-          </div>
+          {mounted && (facebook_url || instagram_url || youtube_url) && (
+            <div className="flex gap-4 mt-6">
+              {facebook_url && (
+                <a href={facebook_url} target="_blank" rel="noopener noreferrer" className="hover:text-amber-400 transition-colors">
+                  <Facebook size={20} />
+                </a>
+              )}
+              {instagram_url && (
+                <a href={instagram_url} target="_blank" rel="noopener noreferrer" className="hover:text-amber-400 transition-colors">
+                  <Instagram size={20} />
+                </a>
+              )}
+              {youtube_url && (
+                <a href={youtube_url} target="_blank" rel="noopener noreferrer" className="hover:text-amber-400 transition-colors">
+                  <Youtube size={20} />
+                </a>
+              )}
+            </div>
+          )}
+          {mounted && !facebook_url && !instagram_url && !youtube_url && (
+            <div className="flex gap-4 mt-6">
+              <a href="#" className="hover:text-amber-400 transition-colors"><Facebook size={20} /></a>
+              <a href="#" className="hover:text-amber-400 transition-colors"><Instagram size={20} /></a>
+              <a href="#" className="hover:text-amber-400 transition-colors"><Youtube size={20} /></a>
+            </div>
+          )}
         </div>
 
         {/* Quick Links */}
@@ -70,18 +101,40 @@ export function Footer() {
         <div>
           <h4 className="text-white font-semibold mb-4">Contact Us</h4>
           <ul className="space-y-3 text-sm">
-            <li className="flex items-start gap-2">
-              <MapPin size={16} className="mt-0.5 text-amber-400 shrink-0" />
-              123, Luxury Avenue, Mumbai, Maharashtra 400001
-            </li>
-            <li className="flex items-center gap-2">
-              <Phone size={16} className="text-amber-400" />
-              <a href="tel:+911234567890" className="hover:text-amber-400">+91 12345 67890</a>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail size={16} className="text-amber-400" />
-              <a href="mailto:info@luxbath.com" className="hover:text-amber-400">info@luxbath.com</a>
-            </li>
+            {fullAddress && (
+              <li className="flex items-start gap-2">
+                <MapPin size={16} className="mt-0.5 text-amber-400 shrink-0" />
+                {fullAddress}
+              </li>
+            )}
+            {!fullAddress && !mounted && (
+              <li className="flex items-start gap-2">
+                <MapPin size={16} className="mt-0.5 text-amber-400 shrink-0" />
+                123, Luxury Avenue, Mumbai, Maharashtra 400001
+              </li>
+            )}
+            {mounted && phone ? (
+              <li className="flex items-center gap-2">
+                <Phone size={16} className="text-amber-400" />
+                <a href={`tel:${phone}`} className="hover:text-amber-400">{phone}</a>
+              </li>
+            ) : !mounted ? (
+              <li className="flex items-center gap-2">
+                <Phone size={16} className="text-amber-400" />
+                <a href="tel:+911234567890" className="hover:text-amber-400">+91 12345 67890</a>
+              </li>
+            ) : null}
+            {mounted && email ? (
+              <li className="flex items-center gap-2">
+                <Mail size={16} className="text-amber-400" />
+                <a href={`mailto:${email}`} className="hover:text-amber-400">{email}</a>
+              </li>
+            ) : !mounted ? (
+              <li className="flex items-center gap-2">
+                <Mail size={16} className="text-amber-400" />
+                <a href="mailto:info@luxbath.com" className="hover:text-amber-400">info@luxbath.com</a>
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>

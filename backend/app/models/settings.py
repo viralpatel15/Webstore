@@ -43,6 +43,10 @@ class CompanySettings(Base):
     invoice_prefix: Mapped[str] = mapped_column(String(20), default="INV")
     # Default T&C text (JSON map: {"delivery": "...", "payment": "...", ...})
     default_terms: Mapped[dict | None] = mapped_column(JSON)
+    # Social media URLs
+    facebook_url: Mapped[str | None] = mapped_column(String(500))
+    instagram_url: Mapped[str | None] = mapped_column(String(500))
+    youtube_url: Mapped[str | None] = mapped_column(String(500))
     # Frontend URL used to build customer-portal links
     frontend_url: Mapped[str] = mapped_column(String(255), default="http://localhost:3000")
 
