@@ -15,6 +15,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import {
   LineItemsTable,
   emptyItem,
+  computeItem,
   type LineItem,
 } from "@/components/admin/quotations/LineItemsTable";
 import { CustomerPicker, type CustomerOption } from "@/components/admin/quotations/CustomerPicker";
@@ -69,13 +70,75 @@ export default function NewQuotationPage() {
     },
   });
 
-  // Pre-fill customer from inquiry conversion
+  // Pre-fill from inquiry conversion
   useEffect(() => {
     const cid = searchParams.get("customer_id");
     const cname = searchParams.get("customer_name");
+    const phone = searchParams.get("phone");
+    const email = searchParams.get("email");
+    const message = searchParams.get("message");
+    const productIdsRaw = searchParams.get("product_ids");
+
     if (cid) {
       setValue("customer_id", Number(cid));
-      if (cname) setSelectedCustomer({ id: Number(cid), full_name: cname, email: "", phone: "", gst_number: "", city: null, state: null, pincode: null, address: null, address_line2: null });
+      if (cname) {
+        setSelectedCustomer({
+          id: Number(cid),
+          full_name: cname,
+          email: email || "",
+          phone: phone || null,
+          gst_number: null,
+          city: null,
+          state: null,
+          pincode: null,
+          address: null,
+          address_line2: null,
+        });
+      }
+    }
+
+    if (message) {
+      setValue("notes", message);
+    }
+
+    if (productIdsRaw) {
+      try {
+        const ids: number[] = JSON.parse(productIdsRaw);
+        if (ids.length > 0) {
+          // Fetch product details for each id and build line items
+          Promise.all(
+            ids.map((id) =>
+              fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/v1/products/id/${id}`)
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null)
+            )
+          ).then((products) => {
+            const fetched = products.filter(Boolean);
+            if (fetched.length > 0) {
+              setItems(
+                fetched.map((p: any) => {
+                  const rate = p.sale_price ?? p.price ?? 0;
+                  const tax_percent = p.gst_rate ?? 18;
+                  const base: Omit<LineItem, "_key" | "line_subtotal" | "discount_amount" | "line_taxable" | "line_tax" | "line_total"> = {
+                    product_id: p.id,
+                    product_name: p.name,
+                    description: p.short_description || "",
+                    quantity: 1,
+                    unit: "nos",
+                    rate,
+                    discount_percent: 0,
+                    tax_percent,
+                    cost_price: 0,
+                  };
+                  return { _key: Math.random().toString(36).slice(2), ...base, ...computeItem(base) };
+                })
+              );
+            }
+          });
+        }
+      } catch {
+        // ignore malformed product_ids
+      }
     }
   }, []);
 
@@ -155,8 +218,11 @@ export default function NewQuotationPage() {
 
         {/* Inquiry conversion banner */}
         {fromInquiry && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800 flex items-center gap-2">
-            <span className="font-semibold">Converting inquiry {fromInquiry}</span> — customer has been pre-filled. Add line items and submit.
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800">
+            <span className="font-semibold">Converting inquiry {fromInquiry}</span>
+            <span className="text-amber-700">
+              {" "}— Customer, contact details, inquiry message (as notes), and products from the inquiry have been pre-filled. Review and submit.
+            </span>
           </div>
         )}
 

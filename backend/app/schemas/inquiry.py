@@ -15,6 +15,7 @@ class InquiryCreate(BaseModel):
 
 class InquiryUpdate(BaseModel):
     status: Optional[InquiryStatus] = None
+    customer_id: Optional[int] = None
     assigned_to: Optional[int] = None
     follow_up_date: Optional[datetime] = None
     notes: Optional[str] = None

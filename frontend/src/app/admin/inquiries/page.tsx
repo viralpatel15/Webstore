@@ -22,6 +22,7 @@ interface Inquiry {
   email?: string;
   phone?: string;
   message?: string;
+  product_ids?: number[];
   source: string;
   status: string;
   notes?: string;
@@ -148,6 +149,93 @@ function NewInquiryDrawer({ onClose }: { onClose: () => void }) {
         </div>
       </motion.div>
     </>
+  );
+}
+
+// ─── Quote Button — auto-creates customer if not yet linked ───────────────────
+
+function QuoteButton({ inq }: { inq: Inquiry }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [loading, setLoading] = useState(false);
+
+  const navigate = (customerId: number) => {
+    const params = new URLSearchParams();
+    params.set("customer_id", String(customerId));
+    params.set("customer_name", inq.name);
+    if (inq.phone) params.set("phone", inq.phone);
+    if (inq.email) params.set("email", inq.email);
+    if (inq.message) params.set("message", inq.message);
+    if (inq.product_ids?.length) params.set("product_ids", JSON.stringify(inq.product_ids));
+    params.set("inquiry_id", String(inq.id));
+    params.set("inquiry_number", inq.inquiry_number);
+    router.push(`/admin/quotations/new?${params.toString()}`);
+  };
+
+  const handleClick = async () => {
+    // Already linked to a customer — go directly
+    if (inq.customer_id) {
+      navigate(inq.customer_id);
+      return;
+    }
+
+    // No customer yet — create one from inquiry contact details
+    setLoading(true);
+    try {
+      // Need a valid email; generate a placeholder if missing
+      const email = inq.email || `${inq.name.toLowerCase().replace(/\s+/g, ".")}.${inq.id}@inquiry.local`;
+      const res = await api.post("/admin/users", {
+        full_name: inq.name,
+        email,
+        phone: inq.phone || undefined,
+      });
+      const newCustomer = res.data;
+
+      // Link the new customer back to this inquiry so future clicks skip creation
+      await api.patch(`/inquiries/${inq.id}`, { customer_id: newCustomer.id });
+      qc.invalidateQueries({ queryKey: ["inquiries"] });
+
+      toast.success(`Customer "${inq.name}" created and linked`);
+      navigate(newCustomer.id);
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      // If email already exists, try to find the existing customer by email and use them
+      if (typeof detail === "string" && detail.includes("already registered") && inq.email) {
+        try {
+          const listRes = await api.get("/admin/users", { params: { role: "customer", size: 500 } });
+          const customers: any[] = listRes.data?.items ?? listRes.data ?? [];
+          const existing = customers.find((c: any) => c.email === inq.email);
+          if (existing) {
+            await api.patch(`/inquiries/${inq.id}`, { customer_id: existing.id });
+            qc.invalidateQueries({ queryKey: ["inquiries"] });
+            toast.success(`Linked to existing customer "${existing.full_name}"`);
+            navigate(existing.id);
+            return;
+          }
+        } catch {
+          // fall through to error
+        }
+      }
+      toast.error(typeof detail === "string" ? detail : "Failed to create customer");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      disabled={loading}
+      title="Convert to Quotation"
+      className="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-700 border border-primary-200 rounded-lg px-2.5 py-1.5 hover:bg-primary-100 transition-colors font-medium disabled:opacity-60"
+    >
+      {loading ? (
+        <span className="w-3 h-3 border-2 border-primary-400 border-t-transparent rounded-full animate-spin" />
+      ) : (
+        <FileText size={13} />
+      )}
+      {loading ? "Creating…" : "Quote"}
+    </button>
   );
 }
 
@@ -542,20 +630,7 @@ export default function AdminInquiriesPage() {
                             >
                               <Eye size={13} /> View
                             </button>
-                            <button
-                              onClick={() => {
-                                const params = new URLSearchParams();
-                                if (inq.name) params.set("customer_name", inq.name);
-                                if (inq.customer_id) params.set("customer_id", String(inq.customer_id));
-                                params.set("inquiry_id", String(inq.id));
-                                params.set("inquiry_number", inq.inquiry_number);
-                                router.push(`/admin/quotations/new?${params.toString()}`);
-                              }}
-                              title="Convert to Quotation"
-                              className="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-700 border border-primary-200 rounded-lg px-2.5 py-1.5 hover:bg-primary-100 transition-colors font-medium"
-                            >
-                              <FileText size={13} /> Quote
-                            </button>
+                            <QuoteButton inq={inq} />
                           </div>
                         </td>
                       </motion.tr>
